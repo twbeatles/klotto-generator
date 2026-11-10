@@ -6,7 +6,7 @@ from typing import Any, Callable, Optional
 try:
     cv2 = import_module("cv2")
     HAS_CV2 = True
-except Exception as e:
+except Exception:
     cv2 = None
     HAS_CV2 = False
 

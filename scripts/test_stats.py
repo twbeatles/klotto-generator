@@ -8,7 +8,7 @@ except ModuleNotFoundError:
 
 ensure_repo_on_path()
 
-from klotto.core.stats import WinningStatsManager
+from klotto.core.stats import WinningStatsManager  # noqa: E402 -- ensure_repo_on_path() bootstrap above is load-bearing
 
 m = WinningStatsManager()
 print(f'Loaded {len(m.winning_data)} records')

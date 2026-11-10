@@ -53,9 +53,9 @@ def exception_hook(exctype, value, traceback_obj):
         if QApplication.instance():
             QMessageBox.critical(None, "치명적 오류", 
                                f"예기치 않은 오류가 발생했습니다.\n\n{exctype.__name__}: {value}")
-    except:
+    except:  # noqa: E722 -- last-resort guard inside exception_hook; must swallow even BaseException so the crash dialog never recurses
         pass
-    
+
     sys.__excepthook__(exctype, value, traceback_obj)
 
 def main():

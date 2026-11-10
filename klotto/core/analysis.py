@@ -25,11 +25,16 @@ class NumberAnalyzer:
         # 번호대 분포
         ranges = {'1-10': 0, '11-20': 0, '21-30': 0, '31-40': 0, '41-45': 0}
         for n in numbers:
-            if n <= 10: ranges['1-10'] += 1
-            elif n <= 20: ranges['11-20'] += 1
-            elif n <= 30: ranges['21-30'] += 1
-            elif n <= 40: ranges['31-40'] += 1
-            else: ranges['41-45'] += 1
+            if n <= 10:
+                ranges['1-10'] += 1
+            elif n <= 20:
+                ranges['11-20'] += 1
+            elif n <= 30:
+                ranges['21-30'] += 1
+            elif n <= 40:
+                ranges['31-40'] += 1
+            else:
+                ranges['41-45'] += 1
         
         # 점수 계산 (적정 범위 기준)
         score = 100

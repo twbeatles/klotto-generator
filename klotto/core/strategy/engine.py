@@ -9,7 +9,6 @@ from klotto.core.strategy.utils import (
     clamp,
     clamp01,
     compute_delta_affinity,
-    count_overlap,
     create_adaptive_key,
     create_matrix,
     get_numbers,

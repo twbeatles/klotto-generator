@@ -1,73 +1,27 @@
 from __future__ import annotations
 
 
-import datetime as dt
-from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, TYPE_CHECKING
+from typing import Any, Dict, Optional, TYPE_CHECKING
 
-from PySide6.QtCore import QByteArray, QThread, Qt, Signal
-from PySide6.QtGui import QCloseEvent, QFont
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QApplication,
-    QCheckBox,
-    QComboBox,
-    QDialog,
-    QFileDialog,
     QFormLayout,
-    QFrame,
-    QGridLayout,
     QGroupBox,
     QHBoxLayout,
-    QInputDialog,
-    QLabel,
     QListWidget,
     QListWidgetItem,
-    QLineEdit,
-    QMainWindow,
     QMessageBox,
     QPushButton,
     QSpinBox,
-    QSplitter,
-    QStackedWidget,
-    QStatusBar,
     QTableWidget,
     QTableWidgetItem,
-    QTabWidget,
-    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
 from klotto.config import APP_CONFIG
 from klotto.core.backtest import run_backtest
-from klotto.core.draws import estimate_latest_draw, split_missing_draws
-from klotto.core.lotto_rules import parse_number_expression, validate_generation_constraints
-from klotto.core.pension720_engine import Pension720Engine
-from klotto.core.pension720_strategy_catalog import (
-    get_pension720_strategy_meta,
-    list_pension720_strategies,
-    resolve_pension720_strategy_id,
-)
-from klotto.core.stats import WinningStatsManager
-from klotto.core.sync_service import LottoSyncWorker
-from klotto.core.strategy_engine import StrategyEngine
-from klotto.data.pension720 import (
-    build_pension720_ticket_csv,
-    fetch_pension720_official_stats,
-    load_pension720_static_data,
-    resolve_pension720_ticket_check,
-)
-from klotto.data.app_state import get_shared_store
-from klotto.data.exporter import DataExporter
-from klotto.data.favorites import FavoritesManager
-from klotto.data.history import HistoryManager
-from klotto.logging import logger
-from klotto.net.http import normalize_proxy_url
-from klotto.ui.dialogs import ExportImportDialog, WinningCheckDialog
-from klotto.ui.scanner import QRCodeScannerDialog
-from klotto.ui.theme import ThemeManager
-from klotto.ui.widgets import StrategyRequestEditor, WinningInfoWidget
+from klotto.ui.widgets import StrategyRequestEditor
 
 
 

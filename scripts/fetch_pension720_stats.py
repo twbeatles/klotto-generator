@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from klotto.data.pension720 import fetch_pension720_official_stats, load_pension720_static_data
+from klotto.data.pension720 import fetch_pension720_official_stats, load_pension720_static_data  # noqa: E402 -- sys.path bootstrap above is load-bearing
 
 
 def main() -> int:

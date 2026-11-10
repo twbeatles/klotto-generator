@@ -4,12 +4,12 @@ import datetime as dt
 import time
 from typing import Any, Dict, List, Optional, Sequence
 
-from PySide6.QtCore import QByteArray, QEventLoop, Qt, QThread, QTimer
+from PySide6.QtCore import QByteArray, QEventLoop, Qt, QThread, QTimer  # noqa: F401 -- test seam: specs address window.Qt
 from PySide6.QtGui import QCloseEvent, QFont
 from PySide6.QtWidgets import (
     QApplication,
-    QDialog,
-    QFileDialog,
+    QDialog,  # noqa: F401 -- test seam: specs address window.QDialog
+    QFileDialog,  # noqa: F401 -- test seam: specs address window.QFileDialog
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -25,12 +25,12 @@ from PySide6.QtWidgets import (
 
 from klotto.config import APP_CONFIG
 from klotto.core.draws import estimate_latest_draw, split_missing_draws
-from klotto.core.pension720_engine import Pension720Engine
+from klotto.core.pension720_engine import Pension720Engine  # noqa: F401 -- test seam: specs address window.Pension720Engine
 from klotto.core.stats import WinningStatsManager
 from klotto.core.sync_service import LottoSyncWorker
 from klotto.core.strategy_engine import StrategyEngine
 from klotto.data.app_state import get_shared_store
-from klotto.data.exporter import DataExporter
+from klotto.data.exporter import DataExporter  # noqa: F401 -- test seam: specs may address window.DataExporter
 from klotto.data.favorites import FavoritesManager
 from klotto.data.history import HistoryManager
 from klotto.logging import logger
