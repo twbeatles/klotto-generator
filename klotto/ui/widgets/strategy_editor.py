@@ -19,7 +19,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from klotto.core.strategy_catalog import create_default_strategy_request, list_strategies
+from klotto.core.strategy_catalog import (
+    create_default_strategy_request,
+    list_strategies,
+)
 from klotto.data.app_state import AppStateStore
 
 

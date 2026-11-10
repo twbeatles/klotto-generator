@@ -7,12 +7,14 @@ from typing import Any, Dict, List, Optional, Sequence, cast
 from klotto.config import APP_CONFIG
 from klotto.core.lotto_rules import normalize_numbers, normalize_positive_int, safe_int
 from klotto.core.pension720_engine import normalize_pension720_request
-from klotto.core.pension720_strategy_catalog import create_default_pension720_strategy_request
+from klotto.core.pension720_strategy_catalog import (
+    create_default_pension720_strategy_request,
+)
 from klotto.core.strategy_catalog import create_default_strategy_request
 from klotto.core.strategy_filters import sanitize_filters
 from klotto.data.pension720 import normalize_six_digits
-from klotto.net.http import normalize_proxy_url
 from klotto.data.store.api import StoreAPI
+from klotto.net.http import normalize_proxy_url
 
 
 class NormalizationMixin(StoreAPI):

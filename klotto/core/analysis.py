@@ -2,6 +2,7 @@ from typing import Dict, List
 
 from klotto.core.lotto_rules import calculate_rank, normalize_numbers
 
+
 # ============================================================
 # 번호 분석기
 # ============================================================

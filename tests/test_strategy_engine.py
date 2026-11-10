@@ -9,7 +9,6 @@ from klotto.core.draws import estimate_latest_draw
 from klotto.core.strategy_engine import StrategyEngine
 from klotto.qr_utils import parse_lotto_qr_url
 
-
 SAMPLE_DRAWS = [
     {'draw_no': 1, 'numbers': [1, 2, 3, 4, 5, 6], 'bonus': 7, 'first_prize': 1000000000},
     {'draw_no': 2, 'numbers': [8, 9, 10, 11, 12, 13], 'bonus': 14, 'first_prize': 1000000000},

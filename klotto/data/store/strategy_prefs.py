@@ -6,7 +6,6 @@ from klotto.config import APP_CONFIG
 from klotto.data.store.api import StoreAPI
 
 
-
 class StrategyPrefsMixin(StoreAPI):
     def set_strategy_pref(self, scope: str, request: Dict[str, Any]) -> None:
         if scope not in {'generator', 'ai', 'backtest', 'pension720'}:

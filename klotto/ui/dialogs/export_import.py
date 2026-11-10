@@ -12,7 +12,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from klotto.core.lotto_rules import normalize_bonus, normalize_numbers, normalize_positive_int
+from klotto.core.lotto_rules import (
+    normalize_bonus,
+    normalize_numbers,
+    normalize_positive_int,
+)
 from klotto.core.stats import WinningStatsManager
 from klotto.data.exporter import DataExporter
 from klotto.data.favorites import FavoritesManager

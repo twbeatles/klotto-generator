@@ -27,8 +27,8 @@ from klotto.config import APP_CONFIG
 from klotto.core.draws import estimate_latest_draw, split_missing_draws
 from klotto.core.pension720_engine import Pension720Engine  # noqa: F401 -- test seam: specs address window.Pension720Engine
 from klotto.core.stats import WinningStatsManager
-from klotto.core.sync_service import LottoSyncWorker
 from klotto.core.strategy_engine import StrategyEngine
+from klotto.core.sync_service import LottoSyncWorker
 from klotto.data.app_state import get_shared_store
 from klotto.data.exporter import DataExporter  # noqa: F401 -- test seam: specs may address window.DataExporter
 from klotto.data.favorites import FavoritesManager
@@ -36,14 +36,15 @@ from klotto.data.history import HistoryManager
 from klotto.logging import logger
 from klotto.net.http import normalize_proxy_url
 from klotto.ui.main_window.pages.backtest import BacktestPage
-from klotto.ui.theme import ThemeManager
 from klotto.ui.main_window.pages.check import CheckPage
 from klotto.ui.main_window.pages.data import DataPage
 from klotto.ui.main_window.pages.number_generation import NumberGenerationPage
 from klotto.ui.main_window.pages.pension720 import Pension720Page
-from klotto.ui.main_window.task_thread import TaskThread
 from klotto.ui.main_window.pages.settings import SettingsPage
 from klotto.ui.main_window.pages.stats import StatsPage
+from klotto.ui.main_window.task_thread import TaskThread
+from klotto.ui.theme import ThemeManager
+
 
 class LottoApp(QMainWindow):
     def __init__(self):

@@ -4,7 +4,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, cast
 
 from klotto.config import APP_CONFIG
-from klotto.core.lotto_rules import normalize_bonus, normalize_numbers, normalize_positive_int, safe_int
+from klotto.core.lotto_rules import (
+    normalize_bonus,
+    normalize_numbers,
+    normalize_positive_int,
+    safe_int,
+)
 from klotto.logging import logger
 
 WinningRecord = Dict[str, Any]

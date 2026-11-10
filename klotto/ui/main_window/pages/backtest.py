@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-
-from typing import Any, Dict, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -21,11 +20,8 @@ from PySide6.QtWidgets import (
 
 from klotto.config import APP_CONFIG
 from klotto.core.backtest import run_backtest
-from klotto.ui.widgets import StrategyRequestEditor
-
-
-
 from klotto.ui.main_window.task_thread import TaskThread
+from klotto.ui.widgets import StrategyRequestEditor
 
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp

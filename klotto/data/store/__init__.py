@@ -1,7 +1,7 @@
 """Application state store mixins."""
 
-from .base import StoreBaseMixin
 from .backup import BackupStoreMixin
+from .base import StoreBaseMixin
 from .campaigns import CampaignStoreMixin
 from .favorites import FavoritesStoreMixin
 from .history import HistoryStoreMixin

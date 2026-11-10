@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (
@@ -17,9 +16,6 @@ from PySide6.QtWidgets import (
 
 from klotto.ui.dialogs import WinningCheckDialog
 from klotto.ui.scanner import QRCodeScannerDialog
-
-
-
 
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp

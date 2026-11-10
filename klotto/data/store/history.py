@@ -8,7 +8,6 @@ from klotto.core.lotto_rules import normalize_numbers
 from klotto.data.store.api import StoreAPI
 
 
-
 class HistoryStoreMixin(StoreAPI):
     def normalize_stored_number_entry(self, raw: Any) -> Optional[Dict[str, Any]]:
         if not isinstance(raw, dict):

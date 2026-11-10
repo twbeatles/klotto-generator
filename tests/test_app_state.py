@@ -621,7 +621,9 @@ def test_save_failure_records_last_save_error(monkeypatch: pytest.MonkeyPatch, c
 
 
 def test_import_backup_merge_keeps_live_prefs_and_unions_presets(configured_paths: dict[str, Path]):
-    from klotto.core.strategy_catalog import create_default_strategy_request as _default_request
+    from klotto.core.strategy_catalog import (
+        create_default_strategy_request as _default_request,
+    )
 
     store = AppStateStore(configured_paths['app_state'])
     store.state['theme'] = 'dark'

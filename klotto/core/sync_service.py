@@ -14,7 +14,11 @@ from klotto.core.draws import (
     normalize_legacy_draw_payload,
     split_missing_draws,
 )
-from klotto.core.stats import SYNC_DB_BATCH_SIZE, ensure_draws_schema, upsert_draw_record
+from klotto.core.stats import (
+    SYNC_DB_BATCH_SIZE,
+    ensure_draws_schema,
+    upsert_draw_record,
+)
 from klotto.logging import logger
 from klotto.net.http import fetch_lotto_api_text
 

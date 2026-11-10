@@ -8,12 +8,14 @@ from typing import Any, Dict, Optional
 from uuid import uuid4
 
 from klotto.config import APP_CONFIG
-from klotto.core.pension720_strategy_catalog import create_default_pension720_strategy_request
+from klotto.core.pension720_strategy_catalog import (
+    create_default_pension720_strategy_request,
+)
 from klotto.core.strategy_catalog import create_default_strategy_request
+from klotto.data.store.api import StoreAPI
 from klotto.data.store_utils import load_json_data, save_json_atomic
 from klotto.logging import logger
 from klotto.net.http import normalize_proxy_url
-from klotto.data.store.api import StoreAPI
 
 
 class StoreBaseMixin(StoreAPI):

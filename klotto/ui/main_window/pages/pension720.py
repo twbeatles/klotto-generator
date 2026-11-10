@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-
 import datetime as dt
 from pathlib import Path
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -42,9 +41,6 @@ from klotto.data.pension720 import (
 )
 from klotto.data.store.campaigns import campaign_size_error
 from klotto.logging import logger
-
-
-
 from klotto.ui.main_window.task_thread import TaskThread
 
 if TYPE_CHECKING:

@@ -10,15 +10,20 @@ except Exception:
     cv2 = None
     HAS_CV2 = False
 
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, 
-    QMessageBox, QFileDialog
-)
-from PySide6.QtCore import Qt, Signal, QThread
+from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
 
-from klotto.utils import logger, ThemeManager
 from klotto.qr_utils import parse_lotto_qr_url
+from klotto.utils import ThemeManager, logger
 
 
 def decode_qr_text(raw_data: bytes) -> Optional[str]:

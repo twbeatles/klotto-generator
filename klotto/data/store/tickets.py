@@ -3,9 +3,12 @@
 import datetime as dt
 from typing import Any, Dict, List, Optional, Sequence
 
-from klotto.core.lotto_rules import calculate_rank, normalize_numbers, normalize_positive_int
+from klotto.core.lotto_rules import (
+    calculate_rank,
+    normalize_numbers,
+    normalize_positive_int,
+)
 from klotto.data.store.api import StoreAPI
-
 
 
 class TicketStoreMixin(StoreAPI):

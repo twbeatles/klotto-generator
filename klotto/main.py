@@ -2,11 +2,13 @@ import sys
 import traceback
 from pathlib import Path
 from typing import Optional
+
 from PySide6.QtCore import QLockFile
 from PySide6.QtWidgets import QApplication, QMessageBox
+
 from .config import APP_CONFIG
-from .utils import logger
 from .ui.main_window import LottoApp
+from .utils import logger
 
 _app_lock: Optional[QLockFile] = None
 

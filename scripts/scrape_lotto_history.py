@@ -1,9 +1,11 @@
 import argparse
+import json
 import sqlite3
+import time
+
 import requests
 import urllib3
-import json
-import time
+
 try:
     from scripts.common import resolve_db_path
 except ModuleNotFoundError:

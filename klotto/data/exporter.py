@@ -1,7 +1,7 @@
-import json
 import csv
+import json
 import os
-from typing import Any, List, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from klotto.core.lotto_rules import normalize_numbers, normalize_positive_int
 from klotto.data.pension720 import protect_spreadsheet_formula

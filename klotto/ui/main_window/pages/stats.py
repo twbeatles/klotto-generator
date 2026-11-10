@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-
-from typing import Any, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Sequence
 
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -11,10 +10,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
-
-
-
 
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp

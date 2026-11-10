@@ -11,7 +11,6 @@ from klotto.data.pension720 import (
 from klotto.data.store.api import StoreAPI
 
 
-
 class Pension720StoreMixin(StoreAPI):
     def settle_pension720_ticket_if_possible(
         self, ticket: Dict[str, Any], stats: Sequence[Dict[str, Any]]

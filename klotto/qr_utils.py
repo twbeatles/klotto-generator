@@ -8,7 +8,7 @@ def parse_lotto_qr_url(url: str) -> dict:
     Returns dict with 'draw_no' and 'sets' (list of lists)
     Raises ValueError if invalid
     """
-    from urllib.parse import urlparse, parse_qs
+    from urllib.parse import parse_qs, urlparse
     parsed = urlparse(url)
     params = parse_qs(parsed.query)
     v_param = params.get('v', [''])[0]

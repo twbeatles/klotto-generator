@@ -16,7 +16,9 @@ from klotto.data.app_state import AppStateStore
 from klotto.ui.main_window import window as window_module
 from klotto.ui.main_window.pages import check as check_page_module
 from klotto.ui.main_window.pages import data as data_page_module
-from klotto.ui.main_window.pages import number_generation as number_generation_page_module
+from klotto.ui.main_window.pages import (
+    number_generation as number_generation_page_module,
+)
 from klotto.ui.main_window.pages import pension720 as pension720_page_module
 from klotto.ui.widgets import strategy_editor as strategy_editor_module
 
@@ -1126,8 +1128,8 @@ def test_sync_finished_with_db_applied_reloads_and_finalizes(
 def test_wait_for_thread_joins_finishing_task(qapp: QApplication):
     import time as _time
 
-    from klotto.ui.main_window.task_thread import TaskThread
     from klotto.ui.main_window import window as _window_module
+    from klotto.ui.main_window.task_thread import TaskThread
 
     task = TaskThread(lambda: _time.sleep(0.3))
     task.start()
@@ -1142,8 +1144,8 @@ def test_wait_for_thread_joins_finishing_task(qapp: QApplication):
 def test_wait_for_thread_times_out_on_stuck_task(qapp: QApplication):
     import time as _time
 
-    from klotto.ui.main_window.task_thread import TaskThread
     from klotto.ui.main_window import window as _window_module
+    from klotto.ui.main_window.task_thread import TaskThread
 
     task = TaskThread(lambda: _time.sleep(2.0))
     task.start()

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-
 import datetime as dt
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Sequence
 
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -23,9 +22,6 @@ from klotto.config import APP_CONFIG
 from klotto.data.exporter import DataExporter
 from klotto.logging import logger
 from klotto.ui.dialogs import ExportImportDialog
-
-
-
 
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp

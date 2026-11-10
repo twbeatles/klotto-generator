@@ -4,7 +4,10 @@ import math
 import random
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
-from klotto.core.strategy.constants import ADAPTIVE_SOURCE_STRATEGIES, FIXED_PRIZE_BY_RANK
+from klotto.core.strategy.constants import (
+    ADAPTIVE_SOURCE_STRATEGIES,
+    FIXED_PRIZE_BY_RANK,
+)
 from klotto.core.strategy.utils import (
     clamp,
     clamp01,
@@ -23,8 +26,19 @@ from klotto.core.strategy.utils import (
     summarize_series,
     xorshift32,
 )
-from klotto.core.strategy_catalog import AUTO_STRATEGY_IDS, create_default_strategy_request, get_strategy_meta, resolve_strategy_id
-from klotto.core.strategy_filters import AdvancedMonteCarlo, create_filter_evaluator, passes_filters, sanitize_filters
+from klotto.core.strategy_catalog import (
+    AUTO_STRATEGY_IDS,
+    create_default_strategy_request,
+    get_strategy_meta,
+    resolve_strategy_id,
+)
+from klotto.core.strategy_filters import (
+    AdvancedMonteCarlo,
+    create_filter_evaluator,
+    passes_filters,
+    sanitize_filters,
+)
+
 
 class StrategyEngine:
     def __init__(self, winning_stats: Optional[Sequence[Dict[str, Any]]] = None):

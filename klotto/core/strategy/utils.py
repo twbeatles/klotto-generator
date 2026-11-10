@@ -5,8 +5,6 @@ import math
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
 
-
-
 def clamp(value: Any, min_value: float, max_value: float, fallback: float) -> float:
     try:
         parsed = float(value)

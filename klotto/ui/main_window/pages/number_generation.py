@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-
 import datetime as dt
-from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -21,14 +20,14 @@ from PySide6.QtWidgets import (
 )
 
 from klotto.config import APP_CONFIG
-from klotto.core.lotto_rules import parse_number_expression, validate_generation_constraints
+from klotto.core.lotto_rules import (
+    parse_number_expression,
+    validate_generation_constraints,
+)
 from klotto.core.strategy_engine import StrategyEngine
 from klotto.data.store.campaigns import campaign_size_error
-from klotto.ui.widgets import StrategyRequestEditor, WinningInfoWidget
-
-
-
 from klotto.ui.main_window.task_thread import TaskThread
+from klotto.ui.widgets import StrategyRequestEditor, WinningInfoWidget
 
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
