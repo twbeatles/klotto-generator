@@ -1,14 +1,15 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Dict, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Any
 
 from klotto.core.lotto_rules import normalize_numbers
 from klotto.data.store.api import StoreAPI
 
 
 class FavoritesStoreMixin(StoreAPI):
-    def normalize_favorite_entry(self, raw: Any) -> Optional[Dict[str, Any]]:
+    def normalize_favorite_entry(self, raw: Any) -> dict[str, Any] | None:
         if not isinstance(raw, dict):
             return None
         numbers = normalize_numbers(raw.get('numbers'))
@@ -20,7 +21,7 @@ class FavoritesStoreMixin(StoreAPI):
             'created_at': str(raw.get('created_at') or raw.get('date') or dt.datetime.now().isoformat()),
         }
 
-    def favorite_key(self, numbers: Sequence[int]) -> Tuple[int, ...]:
+    def favorite_key(self, numbers: Sequence[int]) -> tuple[int, ...]:
         return tuple(numbers)
 
     def add_favorite(self, numbers: Sequence[int], memo: str = '', *, save: bool = True) -> bool:
@@ -35,7 +36,7 @@ class FavoritesStoreMixin(StoreAPI):
             self.save()
         return True
 
-    def add_favorites_many(self, entries: Sequence[Dict[str, Any]]) -> int:
+    def add_favorites_many(self, entries: Sequence[dict[str, Any]]) -> int:
         added = 0
         for entry in entries:
             if self.add_favorite(entry.get('numbers', []), str(entry.get('memo') or ''), save=False):

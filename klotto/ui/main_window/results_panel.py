@@ -1,4 +1,4 @@
-from typing import Callable, List
+from collections.abc import Callable
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
@@ -71,13 +71,13 @@ class ResultsPanel(QFrame):
 
     def display_results(
         self,
-        sets: List[List[int]],
+        sets: list[list[int]],
         *,
         start_index: int,
-        winning_numbers: List[int],
+        winning_numbers: list[int],
         bonus: int,
-        favorite_callback: Callable[[List[int]], None],
-        copy_callback: Callable[[List[int]], None],
+        favorite_callback: Callable[[list[int]], None],
+        copy_callback: Callable[[list[int]], None],
     ):
         self.placeholder_label.setVisible(False)
 

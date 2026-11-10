@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import urllib.request
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from klotto.config import APP_CONFIG, DHLOTTERY_API_URL

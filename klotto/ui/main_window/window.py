@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import datetime as dt
 import time
-from typing import Any, Dict, List, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from PySide6.QtCore import QByteArray, QEventLoop, Qt, QThread, QTimer  # noqa: F401 -- test seam: specs address window.Qt
 from PySide6.QtGui import QCloseEvent, QFont
@@ -53,11 +54,11 @@ class LottoApp(QMainWindow):
         self.favorites_manager = FavoritesManager(self.store)
         self.history_manager = HistoryManager(self.store)
         self.stats_manager = WinningStatsManager()
-        self._active_sync_worker: Optional[LottoSyncWorker] = None
+        self._active_sync_worker: LottoSyncWorker | None = None
         self._sync_start_latest_draw = 0
         self._sync_applying = False
         self._sync_apply_cancelled = False
-        self._sync_apply_state: Optional[Dict[str, Any]] = None
+        self._sync_apply_state: dict[str, Any] | None = None
         ThemeManager.set_theme_name(self.store.state.get('theme', 'light'))
         ThemeManager.add_listener(self.apply_theme)
         self._setup_ui()
@@ -215,7 +216,7 @@ class LottoApp(QMainWindow):
         self.data_page.refresh_tables()
         self.settings_page.refresh_status()
 
-    def check_numbers_against_history(self, numbers: Sequence[int]) -> List[Dict[str, Any]]:
+    def check_numbers_against_history(self, numbers: Sequence[int]) -> list[dict[str, Any]]:
         normalized = list(numbers)
         results = []
         for draw in self.stats_manager.winning_data:
@@ -233,7 +234,7 @@ class LottoApp(QMainWindow):
                 })
         return results[:20]
 
-    def check_ticket(self, ticket: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def check_ticket(self, ticket: dict[str, Any]) -> list[dict[str, Any]]:
         target_draw = self.store.get_winning_draw_by_no(self.stats_manager.winning_data, int(ticket.get('targetDrawNo', 0)))
         if not target_draw:
             return [{'label': '구매한 번호', 'drawNo': ticket.get('targetDrawNo'), 'matches': 0, 'rank': '-', 'note': '아직 결과 없음'}]
@@ -284,9 +285,9 @@ class LottoApp(QMainWindow):
 
     _SYNC_APPLY_CHUNK_SIZE = 100
 
-    def _apply_sync_records(self, records: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def _apply_sync_records(self, records: list[dict[str, Any]]) -> dict[str, Any]:
         inserted = updated = unchanged = invalid = 0
-        inserted_draws: List[int] = []
+        inserted_draws: list[int] = []
         for record in records:
             status = self.stats_manager.upsert_winning_data(
                 record['draw_no'],
@@ -314,7 +315,7 @@ class LottoApp(QMainWindow):
             'inserted_draws': inserted_draws,
         }
 
-    def _begin_chunked_apply(self, summary: Dict[str, Any], records: List[Dict[str, Any]]) -> None:
+    def _begin_chunked_apply(self, summary: dict[str, Any], records: list[dict[str, Any]]) -> None:
         self._sync_apply_state = {
             'summary': summary,
             'records': records,
@@ -355,7 +356,7 @@ class LottoApp(QMainWindow):
             return
         self._finish_chunked_apply(summary)
 
-    def _finish_chunked_apply(self, summary: Dict[str, Any]) -> None:
+    def _finish_chunked_apply(self, summary: dict[str, Any]) -> None:
         state = self._sync_apply_state
         self._sync_apply_state = None
         self._sync_applying = False
@@ -371,7 +372,7 @@ class LottoApp(QMainWindow):
             inserted_draws=[int(item) for item in counts.get('inserted_draws', [])],
         )
 
-    def _on_sync_finished(self, summary: Dict[str, Any]):
+    def _on_sync_finished(self, summary: dict[str, Any]):
         self._active_sync_worker = None
         self.settings_page.set_sync_in_progress(False)
         fetched_records = list(summary.get('fetched_records', []))
@@ -399,13 +400,13 @@ class LottoApp(QMainWindow):
 
     def _finalize_sync(
         self,
-        summary: Dict[str, Any],
+        summary: dict[str, Any],
         *,
         inserted: int,
         updated: int,
         unchanged: int,
         invalid: int,
-        inserted_draws: List[int],
+        inserted_draws: list[int],
     ):
         failed_draws = summary.get('failed_draws', [])
         cancelled = bool(summary.get('cancelled'))

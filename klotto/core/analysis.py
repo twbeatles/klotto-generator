@@ -1,4 +1,3 @@
-from typing import Dict, List
 
 from klotto.core.lotto_rules import calculate_rank, normalize_numbers
 
@@ -10,7 +9,7 @@ class NumberAnalyzer:
     """생성된 번호 분석"""
     
     @staticmethod
-    def analyze(numbers: List[int]) -> Dict:
+    def analyze(numbers: list[int]) -> dict:
         """번호 세트 분석"""
         normalized = normalize_numbers(numbers)
         if not normalized:
@@ -58,7 +57,7 @@ class NumberAnalyzer:
         }
     
     @staticmethod
-    def compare_with_winning(numbers: List[int], winning: List[int], bonus: int) -> Dict:
+    def compare_with_winning(numbers: list[int], winning: list[int], bonus: int) -> dict:
         """당첨 번호와 비교"""
         normalized_numbers = normalize_numbers(numbers)
         normalized_winning = normalize_numbers(winning)

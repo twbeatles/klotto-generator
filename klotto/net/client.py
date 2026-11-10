@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import urllib.error
-from typing import Optional
 
 from PySide6.QtCore import QObject, QThread, Signal
 
@@ -67,7 +66,7 @@ class LottoNetworkManager(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._current_worker: Optional[LottoApiWorker] = None
+        self._current_worker: LottoApiWorker | None = None
 
     def _disconnect_worker_signals(self, worker: LottoApiWorker):
         try:

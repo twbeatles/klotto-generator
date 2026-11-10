@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog, QListWidget, QMessageBox
@@ -11,7 +10,7 @@ class SavedNumbersBaseDialog(QDialog):
 
     list_widget: QListWidget
 
-    def _get_selected_numbers(self) -> Optional[List[int]]:
+    def _get_selected_numbers(self) -> list[int] | None:
         row = self.list_widget.currentRow()
         if row < 0:
             return None

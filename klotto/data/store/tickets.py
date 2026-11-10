@@ -1,7 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Dict, List, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from klotto.core.lotto_rules import (
     calculate_rank,
@@ -12,14 +13,14 @@ from klotto.data.store.api import StoreAPI
 
 
 class TicketStoreMixin(StoreAPI):
-    def get_winning_draw_by_no(self, winning_data: Sequence[Dict[str, Any]], draw_no: int) -> Optional[Dict[str, Any]]:
+    def get_winning_draw_by_no(self, winning_data: Sequence[dict[str, Any]], draw_no: int) -> dict[str, Any] | None:
         target_draw_no = max(1, int(draw_no or 0))
         for draw in winning_data:
             if int(draw.get('draw_no', 0)) == target_draw_no:
                 return draw
         return None
 
-    def settle_ticket_entry_if_possible(self, ticket: Dict[str, Any], winning_data: Sequence[Dict[str, Any]]) -> bool:
+    def settle_ticket_entry_if_possible(self, ticket: dict[str, Any], winning_data: Sequence[dict[str, Any]]) -> bool:
         if not ticket or ticket.get('checked'):
             return False
         target_draw_no = int(ticket.get('targetDrawNo') or 0)
@@ -45,14 +46,14 @@ class TicketStoreMixin(StoreAPI):
         }
         return True
 
-    def settle_tickets_if_possible(self, tickets: Sequence[Dict[str, Any]], winning_data: Sequence[Dict[str, Any]]) -> int:
+    def settle_tickets_if_possible(self, tickets: Sequence[dict[str, Any]], winning_data: Sequence[dict[str, Any]]) -> int:
         settled = 0
         for ticket in tickets:
             if self.settle_ticket_entry_if_possible(ticket, winning_data):
                 settled += self.get_ticket_quantity(ticket)
         return settled
 
-    def add_ticket(self, numbers: Sequence[int], *, source: str = 'import', target_draw_no: int = 0, campaign_id: str = '', strategy_request: Optional[Dict[str, Any]] = None, memo: str = '', winning_data: Optional[Sequence[Dict[str, Any]]] = None) -> Optional[Dict[str, Any]]:
+    def add_ticket(self, numbers: Sequence[int], *, source: str = 'import', target_draw_no: int = 0, campaign_id: str = '', strategy_request: dict[str, Any] | None = None, memo: str = '', winning_data: Sequence[dict[str, Any]] | None = None) -> dict[str, Any] | None:
         normalized = normalize_numbers(numbers)
         target = normalize_positive_int(target_draw_no)
         if not normalized or target is None:
@@ -82,12 +83,12 @@ class TicketStoreMixin(StoreAPI):
         self.save()
         return {'ticket': ticket, 'inserted': True, 'incremented': False, 'quantity': ticket['quantity']}
 
-    def add_tickets_bulk(self, items: Sequence[Any], *, winning_data: Optional[Sequence[Dict[str, Any]]] = None) -> Dict[str, int]:
+    def add_tickets_bulk(self, items: Sequence[Any], *, winning_data: Sequence[dict[str, Any]] | None = None) -> dict[str, int]:
         key_to_ticket = {self.build_ticket_key(ticket): ticket for ticket in self.state['ticketBook']}
         inserted_rows = 0
         incremented_rows = 0
         added_quantity = 0
-        touched: List[Dict[str, Any]] = []
+        touched: list[dict[str, Any]] = []
         for raw in items:
             ticket = self.normalize_ticket_entry(raw)
             if not ticket:
@@ -126,13 +127,13 @@ class TicketStoreMixin(StoreAPI):
         return removed
 
     def clear_ticket_book(self, filter_name: str = 'all') -> int:
-        def is_pending(ticket: Dict[str, Any]) -> bool:
+        def is_pending(ticket: dict[str, Any]) -> bool:
             return not ticket.get('checked')
 
-        def is_win(ticket: Dict[str, Any]) -> bool:
+        def is_win(ticket: dict[str, Any]) -> bool:
             return bool(ticket.get('checked')) and int(ticket['checked'].get('rank', 0)) > 0
 
-        def is_lose(ticket: Dict[str, Any]) -> bool:
+        def is_lose(ticket: dict[str, Any]) -> bool:
             return bool(ticket.get('checked')) and int(ticket['checked'].get('rank', 0)) == 0
 
         before = self.get_total_ticket_count()

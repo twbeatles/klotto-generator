@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
 class CheckPage(QWidget):
-    def __init__(self, app_window: 'LottoApp'):
+    def __init__(self, app_window: LottoApp):
         super().__init__(app_window)
         self.app_window = app_window
         layout = QVBoxLayout(self)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -47,13 +47,13 @@ if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
 class Pension720Page(QWidget):
-    def __init__(self, app_window: 'LottoApp'):
+    def __init__(self, app_window: LottoApp):
         super().__init__(app_window)
         self.app_window = app_window
-        self.pension720_stats: List[Dict[str, Any]] = []
-        self.last_recommendations: List[Dict[str, Any]] = []
-        self.last_request: Dict[str, Any] = self.app_window.store.get_strategy_pref('pension720')
-        self._task: Optional[TaskThread] = None
+        self.pension720_stats: list[dict[str, Any]] = []
+        self.last_recommendations: list[dict[str, Any]] = []
+        self.last_request: dict[str, Any] = self.app_window.store.get_strategy_pref('pension720')
+        self._task: TaskThread | None = None
         self._setup_ui()
         self.reload_static_data()
         self.apply_saved_strategy_pref()
@@ -314,7 +314,7 @@ class Pension720Page(QWidget):
         self.preset_combo.blockSignals(False)
         self.delete_preset_btn.setEnabled(bool(self._get_selected_preset()))
 
-    def _get_selected_preset(self) -> Optional[Dict[str, Any]]:
+    def _get_selected_preset(self) -> dict[str, Any] | None:
         preset_id = str(self.preset_combo.currentData() or '').strip()
         if not preset_id:
             return None
@@ -338,23 +338,23 @@ class Pension720Page(QWidget):
             self.lookback_spin.setValue(80)
             self.pool_spin.setValue(240)
 
-    def _read_pair(self, left: QSpinBox, right: QSpinBox) -> Optional[List[int]]:
+    def _read_pair(self, left: QSpinBox, right: QSpinBox) -> list[int] | None:
         if left.value() < 0 or right.value() < 0:
             return None
         return sorted([left.value(), right.value()])
 
-    def _parse_groups(self) -> Optional[List[int]]:
+    def _parse_groups(self) -> list[int] | None:
         text = self.groups_edit.text().strip()
         if not text:
             return None
         groups = sorted({int(value) for value in text.replace(';', ',').split(',') if value.strip().isdigit() and 1 <= int(value.strip()) <= 5})
         return groups or None
 
-    def _parse_fixed_digits(self) -> Optional[List[Optional[int]]]:
+    def _parse_fixed_digits(self) -> list[int | None] | None:
         text = self.fixed_digits_edit.text().strip()
         if not text:
             return None
-        out: List[Optional[int]] = [None] * 6
+        out: list[int | None] = [None] * 6
         found = False
         import re
 
@@ -363,11 +363,11 @@ class Pension720Page(QWidget):
             found = True
         return out if found else None
 
-    def _parse_excluded_digits(self) -> Optional[List[List[int]]]:
+    def _parse_excluded_digits(self) -> list[list[int]] | None:
         text = self.excluded_digits_edit.text().strip()
         if not text:
             return None
-        out: List[List[int]] = [[] for _ in range(6)]
+        out: list[list[int]] = [[] for _ in range(6)]
         found = False
         import re
 
@@ -383,7 +383,7 @@ class Pension720Page(QWidget):
                 found = True
         return out if found else None
 
-    def build_request(self) -> Dict[str, Any]:
+    def build_request(self) -> dict[str, Any]:
         seed_text = self.seed_edit.text().strip()
         seed = int(seed_text) if seed_text and seed_text.lstrip('-').isdigit() and int(seed_text) > 0 else None
         return self.app_window.store.normalize_pension720_strategy_request(
@@ -407,7 +407,7 @@ class Pension720Page(QWidget):
             }
         )
 
-    def apply_strategy_request(self, request: Dict[str, Any]):
+    def apply_strategy_request(self, request: dict[str, Any]):
         normalized = self.app_window.store.normalize_pension720_strategy_request(request)
         strategy_id = str(normalized.get('strategyId') or 'mixed_balance')
         index = self.strategy_combo.findData(strategy_id)
@@ -490,7 +490,7 @@ class Pension720Page(QWidget):
     def refresh_official_data(self):
         proxy_url = str(self.app_window.store.state.get('proxyUrl') or '')
 
-        def task() -> List[Dict[str, Any]]:
+        def task() -> list[dict[str, Any]]:
             return fetch_pension720_official_stats(proxy_url=proxy_url)
 
         self.refresh_btn.setEnabled(False)
@@ -508,7 +508,7 @@ class Pension720Page(QWidget):
             self.app_window.store.state['pension720Tickets'], self.pension720_stats
         )
 
-    def _on_official_data_ready(self, rows: List[Dict[str, Any]]):
+    def _on_official_data_ready(self, rows: list[dict[str, Any]]):
         if rows:
             self.pension720_stats = rows
             latest = rows[0]
@@ -593,7 +593,7 @@ class Pension720Page(QWidget):
         self.app_window.store.set_strategy_pref('pension720', request)
         self.last_request = request
 
-        def task() -> List[Dict[str, Any]]:
+        def task() -> list[dict[str, Any]]:
             return Pension720Engine(self.pension720_stats).recommend({'setCount': self.count_spin.value(), 'request': request})
 
         self.recommend_btn.setEnabled(False)
@@ -604,7 +604,7 @@ class Pension720Page(QWidget):
         thread.finished.connect(lambda: self.update_data_gate())
         thread.start()
 
-    def _on_recommendations_ready(self, rows: List[Dict[str, Any]]):
+    def _on_recommendations_ready(self, rows: list[dict[str, Any]]):
         self.last_recommendations = list(rows)
         self.render_recommendations()
         self.app_window.show_status(f'연금복권 번호 {len(rows)}개를 추천했어요.', 4000)
@@ -626,7 +626,7 @@ class Pension720Page(QWidget):
                 self.recommendations_table.setItem(row, col, QTableWidgetItem(value))
         self.update_data_gate()
 
-    def _selected_recommendation(self) -> Optional[Dict[str, Any]]:
+    def _selected_recommendation(self) -> dict[str, Any] | None:
         row = self.recommendations_table.currentRow()
         if row < 0 and self.last_recommendations:
             row = 0
@@ -692,7 +692,7 @@ class Pension720Page(QWidget):
             QMessageBox.warning(self, '묶음 구매', size_error)
             return
 
-        def task() -> Dict[str, Any]:
+        def task() -> dict[str, Any]:
             engine = Pension720Engine(self.pension720_stats)
             campaign_id = self.app_window.store.create_id('p720_campaign')
             tickets = []
@@ -727,7 +727,7 @@ class Pension720Page(QWidget):
         thread.finished.connect(lambda: self.update_data_gate())
         thread.start()
 
-    def _on_campaign_ready(self, payload: Dict[str, Any]):
+    def _on_campaign_ready(self, payload: dict[str, Any]):
         tickets = payload.get('tickets') or []
         if not tickets:
             QMessageBox.information(self, '묶음 구매', '만들어진 번호가 없습니다.')
@@ -752,7 +752,7 @@ class Pension720Page(QWidget):
         self.app_window.show_status(f"묶음 번호 {result.get('inserted', 0)}개를 저장했어요.", 4000)
 
     @staticmethod
-    def _pension_ticket_status(ticket: Dict[str, Any]) -> str:
+    def _pension_ticket_status(ticket: dict[str, Any]) -> str:
         checked = ticket.get('checked') or {}
         if checked:
             label = str(checked.get('label') or '').strip()
@@ -854,7 +854,7 @@ class Pension720Page(QWidget):
                 self.check_table.setItem(row, col, QTableWidgetItem(value))
         self.app_window.show_status('저장한 번호 확인이 끝났어요.', 4000)
 
-    def _check_sort_value(self, item: Dict[str, Any]) -> float:
+    def _check_sort_value(self, item: dict[str, Any]) -> float:
         status_order = {'target': 0, 'reference': 20, 'pending': 40, 'missing': 45}
         result = item.get('result') or {}
         rank = result.get('rank')

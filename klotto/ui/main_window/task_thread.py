@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import QWidget
@@ -12,7 +13,7 @@ class TaskThread(QThread):
     resultReady = Signal(object)
     errorOccurred = Signal(str)
 
-    def __init__(self, fn: Callable[[], Any], parent: Optional[QWidget] = None):
+    def __init__(self, fn: Callable[[], Any], parent: QWidget | None = None):
         super().__init__(parent)
         self.fn = fn
 

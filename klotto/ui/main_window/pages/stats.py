@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
 class StatsPage(QWidget):
-    def __init__(self, app_window: 'LottoApp'):
+    def __init__(self, app_window: LottoApp):
         super().__init__(app_window)
         self.app_window = app_window
         layout = QVBoxLayout(self)

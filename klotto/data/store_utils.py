@@ -3,7 +3,7 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from klotto.logging import logger
 
@@ -66,12 +66,12 @@ def release_file_lock(path: Path) -> None:
         pass
 
 
-def load_json_data(path: Optional[Path], label: str, default: Any) -> Any:
+def load_json_data(path: Path | None, label: str, default: Any) -> Any:
     if path is None or not path.exists():
         return default
 
     try:
-        with open(path, "r", encoding="utf-8") as file:
+        with open(path, encoding="utf-8") as file:
             data = json.load(file)
         if isinstance(data, list):
             logger.info("Loaded %s %s entries", len(data), label)
@@ -81,11 +81,11 @@ def load_json_data(path: Optional[Path], label: str, default: Any) -> Any:
         return default
 
 
-def save_json_atomic(path: Optional[Path], payload: Any, label: str) -> bool:
+def save_json_atomic(path: Path | None, payload: Any, label: str) -> bool:
     if path is None:
         return False
 
-    temp_file: Optional[Path] = None
+    temp_file: Path | None = None
     locked = False
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

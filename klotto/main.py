@@ -1,7 +1,6 @@
 import sys
 import traceback
 from pathlib import Path
-from typing import Optional
 
 from PySide6.QtCore import QLockFile
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -10,10 +9,10 @@ from .config import APP_CONFIG
 from .ui.main_window import LottoApp
 from .utils import logger
 
-_app_lock: Optional[QLockFile] = None
+_app_lock: QLockFile | None = None
 
 
-def acquire_app_lock(lock_dir: Optional[Path] = None) -> bool:
+def acquire_app_lock(lock_dir: Path | None = None) -> bool:
     """단일 인스턴스 실행을 보장하는 락을 획득한다. 성공 시 True.
 
     이미 살아 있는 인스턴스가 락을 쥐고 있으면 False를 반환한다.

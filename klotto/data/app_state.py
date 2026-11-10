@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
 
 from klotto.data.store.backup import BackupStoreMixin
 from klotto.data.store.base import StoreBaseMixin
@@ -29,7 +28,7 @@ class AppStateStore(
     pass
 
 
-_shared_store: Optional[AppStateStore] = None
+_shared_store: AppStateStore | None = None
 
 
 def get_shared_store() -> AppStateStore:

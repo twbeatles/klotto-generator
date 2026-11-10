@@ -1,4 +1,3 @@
-from typing import List
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
@@ -19,7 +18,7 @@ except ImportError:
 class QRCodeDialog(QDialog):
     """생성된 번호를 QR 코드로 표시"""
 
-    def __init__(self, numbers: List[int], parent=None):
+    def __init__(self, numbers: list[int], parent=None):
         super().__init__(parent)
         self.numbers = sorted(numbers)
         self.setWindowTitle("QR 코드")

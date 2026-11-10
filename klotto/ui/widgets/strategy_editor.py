@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -34,9 +34,9 @@ class StrategyRequestEditor(QGroupBox):
         self,
         scope: str,
         title: str = '전략 설정',
-        parent: Optional[QWidget] = None,
+        parent: QWidget | None = None,
         *,
-        store: Optional[AppStateStore] = None,
+        store: AppStateStore | None = None,
     ):
         super().__init__(title, parent)
         self.scope = scope
@@ -178,7 +178,7 @@ class StrategyRequestEditor(QGroupBox):
         self.save_preset_btn.setEnabled(enabled)
         self.delete_preset_btn.setEnabled(enabled and bool(self._get_selected_preset()))
 
-    def _get_selected_preset(self) -> Optional[Dict[str, Any]]:
+    def _get_selected_preset(self) -> dict[str, Any] | None:
         if not self.store:
             return None
         preset_id = str(self.preset_combo.currentData() or '').strip()
@@ -189,12 +189,12 @@ class StrategyRequestEditor(QGroupBox):
                 return preset
         return None
 
-    def _read_pair(self, left: QSpinBox, right: QSpinBox) -> Optional[list[int]]:
+    def _read_pair(self, left: QSpinBox, right: QSpinBox) -> list[int] | None:
         if left.value() < 0 or right.value() < 0:
             return None
         return sorted([left.value(), right.value()])
 
-    def build_request(self) -> Dict[str, Any]:
+    def build_request(self) -> dict[str, Any]:
         seed_text = self.seed_edit.text().strip()
         seed_value = int(seed_text) if seed_text and seed_text.lstrip('-').isdigit() else None
         return {
@@ -217,7 +217,7 @@ class StrategyRequestEditor(QGroupBox):
             },
         }
 
-    def apply_request(self, request: Dict[str, Any]):
+    def apply_request(self, request: dict[str, Any]):
         current = create_default_strategy_request(str(request.get('strategyId') or 'ensemble_weighted'))
         current['params'].update(request.get('params') or {})
         current['filters'].update(request.get('filters') or {})

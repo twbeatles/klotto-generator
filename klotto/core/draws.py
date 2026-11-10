@@ -1,5 +1,6 @@
 import datetime as dt
-from typing import Any, Dict, Iterable, List, Mapping, Optional
+from collections.abc import Iterable, Mapping
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from klotto.core.lotto_rules import safe_int
@@ -12,14 +13,14 @@ DRAW_BASE_DATE = dt.date(2002, 12, 7)
 DRAW_OPEN_HOUR_KST = 22
 
 
-def _coerce_kst_datetime(now: Optional[dt.datetime] = None) -> dt.datetime:
+def _coerce_kst_datetime(now: dt.datetime | None = None) -> dt.datetime:
     current = now or dt.datetime.now(tz=KST)
     if current.tzinfo is None:
         return current.replace(tzinfo=KST)
     return current.astimezone(KST)
 
 
-def estimate_latest_draw(now: Optional[dt.datetime] = None) -> int:
+def estimate_latest_draw(now: dt.datetime | None = None) -> int:
     """Estimate the latest available draw using the Saturday 22:00 KST release cutoff."""
     current = _coerce_kst_datetime(now)
     today = current.date()
@@ -34,10 +35,10 @@ def split_missing_draws(
     existing_draws: Iterable[int],
     latest_draw: int,
     *,
-    current_draw: Optional[int] = None,
+    current_draw: int | None = None,
     recent_window: int = 20,
     allowed_missing: Iterable[int] = (),
-) -> Dict[str, List[int]]:
+) -> dict[str, list[int]]:
     normalized_latest = max(0, int(latest_draw or 0))
     if normalized_latest <= 0:
         return {"all": [], "recent": [], "historical": []}
@@ -62,7 +63,7 @@ def format_draw_date(date_str: str) -> str:
     return date_str
 
 
-def convert_new_api_response(payload: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+def convert_new_api_response(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     """Convert the current API response shape into the legacy widget payload."""
     try:
         data_list = payload.get("data", {}).get("list", [])
@@ -89,7 +90,7 @@ def convert_new_api_response(payload: Mapping[str, Any]) -> Optional[Dict[str, A
         return None
 
 
-def normalize_legacy_draw_payload(payload: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+def normalize_legacy_draw_payload(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     """Normalize the legacy widget payload into a canonical draw record."""
     draw_no = safe_int(payload.get("drwNo"))
     numbers = [

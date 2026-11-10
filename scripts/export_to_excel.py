@@ -5,7 +5,7 @@ import sqlite3
 from datetime import datetime
 from importlib import import_module
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 try:
     from scripts.common import resolve_db_path
@@ -51,7 +51,7 @@ def ensure_openpyxl() -> bool:
     return True
 
 
-def export_to_excel(output_path: Optional[Path] = None):
+def export_to_excel(output_path: Path | None = None):
     """Export database to Excel file."""
     if not ensure_openpyxl():
         return False

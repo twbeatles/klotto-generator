@@ -1,6 +1,6 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from klotto.data.app_state import AppStateStore, get_shared_store
 
@@ -8,11 +8,11 @@ from klotto.data.app_state import AppStateStore, get_shared_store
 class SettingsManager:
     """Compatibility layer that persists settings inside the unified app state."""
 
-    def __init__(self, store: Optional[AppStateStore] = None):
+    def __init__(self, store: AppStateStore | None = None):
         self.store = store or get_shared_store()
 
     @property
-    def settings(self) -> Dict[str, Any]:
+    def settings(self) -> dict[str, Any]:
         return {
             'theme': self.store.state.get('theme', 'light'),
             'window_geometry': self.store.state.get('windowGeometry'),

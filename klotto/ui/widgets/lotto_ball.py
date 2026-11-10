@@ -1,4 +1,3 @@
-from typing import Dict
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
@@ -22,7 +21,7 @@ class LottoBall(QLabel):
         self.setFont(QFont("Segoe UI", font_size, QFont.Weight.Bold))
         self.update_style()
 
-    def get_color_info(self) -> Dict:
+    def get_color_info(self) -> dict:
         if 1 <= self.number <= 10:
             return LOTTO_COLORS["1-10"]
         if self.number <= 20:

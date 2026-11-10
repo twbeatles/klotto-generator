@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
@@ -29,7 +30,7 @@ class WinningInfoWidget(QWidget):
         stats_manager: WinningStatsManager,
         parent=None,
         *,
-        proxy_url_getter: Optional[Callable[[], str]] = None,
+        proxy_url_getter: Callable[[], str] | None = None,
     ):
         super().__init__(parent)
         self.stats_manager = stats_manager
@@ -39,8 +40,8 @@ class WinningInfoWidget(QWidget):
         self.network_manager.errorOccurred.connect(self._on_error)
 
         self.current_draw_no = estimate_latest_draw()
-        self.current_data: Optional[Dict[str, Any]] = None
-        self._pending_draw_no: Optional[int] = None
+        self.current_data: dict[str, Any] | None = None
+        self._pending_draw_no: int | None = None
         self._is_collapsed = False
         self.initUI()
         self.load_winning_info(self.current_draw_no)
@@ -181,7 +182,7 @@ class WinningInfoWidget(QWidget):
             if widget is not None:
                 widget.deleteLater()
 
-    def _render_draw_data(self, draw_data: Dict[str, Any]):
+    def _render_draw_data(self, draw_data: dict[str, Any]):
         self.current_data = dict(draw_data)
         self._clear_layout(self.numbers_layout)
         self._clear_layout(self.prize_layout)
@@ -293,7 +294,7 @@ class WinningInfoWidget(QWidget):
         self._reset_view()
         self._set_status(f"인터넷 연결을 확인해주세요. ({error_msg})", "danger")
 
-    def get_winning_numbers(self) -> Tuple[List[int], int]:
+    def get_winning_numbers(self) -> tuple[list[int], int]:
         if not self.current_data:
             return [], 0
         return list(self.current_data["numbers"]), int(self.current_data["bonus"])

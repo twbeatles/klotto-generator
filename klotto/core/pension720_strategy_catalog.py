@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-BASE_PARAMS: Dict[str, Any] = {
+BASE_PARAMS: dict[str, Any] = {
     'seed': None,
     'lookbackWindow': 40,
     'candidatePoolSize': 140,
 }
 
-EMPTY_FILTERS: Dict[str, Any] = {
+EMPTY_FILTERS: dict[str, Any] = {
     'groups': None,
     'fixedDigits': None,
     'excludedDigitsByPosition': None,
@@ -42,9 +42,9 @@ def _meta(
     *,
     description: str = '',
     experimental: bool = False,
-    default_params: Optional[Dict[str, Any]] = None,
-    default_filters: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    default_params: dict[str, Any] | None = None,
+    default_filters: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     return {
         'id': strategy_id,
         'label': label,
@@ -57,7 +57,7 @@ def _meta(
     }
 
 
-PENSION720_STRATEGY_CATALOG: Dict[str, Dict[str, Any]] = {
+PENSION720_STRATEGY_CATALOG: dict[str, dict[str, Any]] = {
     'mixed_balance': _meta(
         'mixed_balance',
         '혼합 균형',
@@ -135,7 +135,7 @@ PENSION720_STRATEGY_CATALOG: Dict[str, Dict[str, Any]] = {
 }
 
 
-def resolve_pension720_strategy_id(value: Optional[str]) -> str:
+def resolve_pension720_strategy_id(value: str | None) -> str:
     if not value:
         return 'mixed_balance'
     raw = str(value or '').strip()
@@ -144,12 +144,12 @@ def resolve_pension720_strategy_id(value: Optional[str]) -> str:
     return PENSION720_STRATEGY_ALIASES.get(raw, 'mixed_balance')
 
 
-def get_pension720_strategy_meta(strategy_id: Optional[str]) -> Dict[str, Any]:
+def get_pension720_strategy_meta(strategy_id: str | None) -> dict[str, Any]:
     resolved = resolve_pension720_strategy_id(strategy_id)
     return deepcopy(PENSION720_STRATEGY_CATALOG.get(resolved, PENSION720_STRATEGY_CATALOG['mixed_balance']))
 
 
-def list_pension720_strategies(*, include_experimental: bool = False) -> List[Dict[str, Any]]:
+def list_pension720_strategies(*, include_experimental: bool = False) -> list[dict[str, Any]]:
     return [
         deepcopy(meta)
         for meta in PENSION720_STRATEGY_CATALOG.values()
@@ -157,7 +157,7 @@ def list_pension720_strategies(*, include_experimental: bool = False) -> List[Di
     ]
 
 
-def create_default_pension720_strategy_request(strategy_id: str = 'mixed_balance') -> Dict[str, Any]:
+def create_default_pension720_strategy_request(strategy_id: str = 'mixed_balance') -> dict[str, Any]:
     meta = get_pension720_strategy_meta(strategy_id)
     return {
         'strategyId': meta['id'],

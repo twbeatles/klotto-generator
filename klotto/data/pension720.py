@@ -5,8 +5,9 @@ import datetime as dt
 import io
 import json
 import re
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.logging import logger
@@ -30,14 +31,14 @@ def normalize_pension720_date(raw_value: Any = '') -> str:
     return parsed.isoformat()
 
 
-def normalize_six_digits(raw_value: Any = '') -> Optional[Dict[str, Any]]:
+def normalize_six_digits(raw_value: Any = '') -> dict[str, Any] | None:
     text = str(raw_value if raw_value is not None else '').strip()
     if not re.fullmatch(r'\d{6}', text):
         return None
     return {'number': text, 'digits': [int(char) for char in text]}
 
 
-def normalize_pension720_draw(raw: Any) -> Optional[Dict[str, Any]]:
+def normalize_pension720_draw(raw: Any) -> dict[str, Any] | None:
     if not isinstance(raw, dict):
         return None
     draw_value = raw.get('draw_no')
@@ -67,7 +68,7 @@ def normalize_pension720_draw(raw: Any) -> Optional[Dict[str, Any]]:
     }
 
 
-def extract_pension720_list(payload: Any) -> List[Any]:
+def extract_pension720_list(payload: Any) -> list[Any]:
     if isinstance(payload, list):
         return payload
     if isinstance(payload, dict):
@@ -79,8 +80,8 @@ def extract_pension720_list(payload: Any) -> List[Any]:
     return []
 
 
-def normalize_pension720_stats(items: Any) -> List[Dict[str, Any]]:
-    by_draw: Dict[int, Dict[str, Any]] = {}
+def normalize_pension720_stats(items: Any) -> list[dict[str, Any]]:
+    by_draw: dict[int, dict[str, Any]] = {}
     source_items = extract_pension720_list(items)
     for item in source_items:
         normalized = normalize_pension720_draw(item)
@@ -93,7 +94,7 @@ def get_bundled_pension720_path() -> Path:
     return Path(APP_CONFIG.get('PENSION720_STATS_FILE') or (Path(__file__).resolve().parent.parent.parent / 'data' / 'pension720_stats.json'))
 
 
-def load_pension720_static_data(path: Optional[Path] = None) -> List[Dict[str, Any]]:
+def load_pension720_static_data(path: Path | None = None) -> list[dict[str, Any]]:
     target = path or get_bundled_pension720_path()
     if not target.exists():
         return []
@@ -105,7 +106,7 @@ def load_pension720_static_data(path: Optional[Path] = None) -> List[Dict[str, A
         return []
 
 
-def fetch_pension720_official_stats(*, proxy_url: str = '') -> List[Dict[str, Any]]:
+def fetch_pension720_official_stats(*, proxy_url: str = '') -> list[dict[str, Any]]:
     raw = fetch_text(
         PENSION720_OFFICIAL_LIST_URL,
         headers=PENSION720_HEADERS,
@@ -126,7 +127,7 @@ def count_trailing_matches(left: Any = '', right: Any = '') -> int:
     return count
 
 
-def evaluate_pension720_ticket(ticket: Any, draw: Any) -> Optional[Dict[str, Any]]:
+def evaluate_pension720_ticket(ticket: Any, draw: Any) -> dict[str, Any] | None:
     normalized_draw = normalize_pension720_draw(draw)
     if not isinstance(ticket, dict) or not normalized_draw:
         return None
@@ -192,7 +193,7 @@ def evaluate_pension720_ticket(ticket: Any, draw: Any) -> Optional[Dict[str, Any
     return {**base, 'trailingMatches': trailing}
 
 
-def resolve_pension720_ticket_check(ticket: Dict[str, Any], stats: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def resolve_pension720_ticket_check(ticket: dict[str, Any], stats: Sequence[dict[str, Any]]) -> dict[str, Any]:
     normalized_stats = normalize_pension720_stats(list(stats))
     latest = normalized_stats[0] if normalized_stats else None
     latest_draw_no = int(latest.get('draw_no', 0)) if latest else 0
@@ -247,7 +248,7 @@ def protect_spreadsheet_formula(value: Any) -> Any:
     return f"'{value}" if value.startswith(('=', '+', '-', '@')) else value
 
 
-def build_pension720_ticket_csv(tickets: Iterable[Dict[str, Any]]) -> str:
+def build_pension720_ticket_csv(tickets: Iterable[dict[str, Any]]) -> str:
     output = io.StringIO()
     writer = csv.writer(output, lineterminator='\n')
     writer.writerow(['group', 'number', 'targetDrawNo', 'campaignId', 'source', 'score', 'memo', 'createdAt'])

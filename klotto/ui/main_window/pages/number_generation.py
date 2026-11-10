@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -33,14 +34,14 @@ if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
 class NumberGenerationPage(QWidget):
-    def __init__(self, app_window: 'LottoApp', scope: str, title: str, *, enable_campaign: bool = False):
+    def __init__(self, app_window: LottoApp, scope: str, title: str, *, enable_campaign: bool = False):
         super().__init__(app_window)
         self.app_window = app_window
         self.scope = scope
         self.enable_campaign = enable_campaign
-        self.generated_rows: List[Dict[str, Any]] = []
+        self.generated_rows: list[dict[str, Any]] = []
         self._last_requested_count = 0
-        self._task: Optional[TaskThread] = None
+        self._task: TaskThread | None = None
         self._is_hydrating = False
         self._setup_ui(title)
         self.hydrate_defaults()
@@ -182,7 +183,7 @@ class NumberGenerationPage(QWidget):
             consecutive_limit=0 if max_consecutive_pairs is None else int(max_consecutive_pairs),
         )
 
-    def _on_preset_applied(self, _preset: Dict[str, Any]):
+    def _on_preset_applied(self, _preset: dict[str, Any]):
         self.app_window.store.set_strategy_pref(self.scope, self.strategy_editor.build_request())
         self._persist_generator_options()
 
@@ -200,7 +201,7 @@ class NumberGenerationPage(QWidget):
             self.campaign_btn.setEnabled(not blocked)
             self.campaign_btn.setToolTip(self.generate_btn.toolTip())
 
-    def _parse_fixed_exclude(self) -> tuple[List[int], List[int]]:
+    def _parse_fixed_exclude(self) -> tuple[list[int], list[int]]:
         fixed = sorted(parse_number_expression(self.fixed_input.toPlainText(), '꼭 넣을 번호'))
         exclude = sorted(parse_number_expression(self.exclude_input.toPlainText(), '빼고 싶은 번호'))
         validation_error = validate_generation_constraints(
@@ -215,7 +216,7 @@ class NumberGenerationPage(QWidget):
     def _show_input_error(self, message: str):
         QMessageBox.warning(self, '입력 오류', message)
 
-    def _build_request(self) -> Dict[str, Any]:
+    def _build_request(self) -> dict[str, Any]:
         request = self.strategy_editor.build_request()
         self.app_window.store.set_strategy_pref(self.scope, request)
         return request
@@ -233,7 +234,7 @@ class NumberGenerationPage(QWidget):
         count = self.set_count_spin.value()
         self._last_requested_count = count
 
-        def task() -> List[Dict[str, Any]]:
+        def task() -> list[dict[str, Any]]:
             engine = StrategyEngine(self.app_window.stats_manager.winning_data)
             sets = engine.generate_multiple_sets(count, request, {'fixed': fixed, 'exclude': exclude, 'maxAttempts': 320})
             rows = []
@@ -270,7 +271,7 @@ class NumberGenerationPage(QWidget):
             self._show_input_error(size_error)
             return
 
-        def task() -> Dict[str, Any]:
+        def task() -> dict[str, Any]:
             engine = StrategyEngine(self.app_window.stats_manager.winning_data)
             tickets = []
             for week_index in range(weeks):
@@ -318,7 +319,7 @@ class NumberGenerationPage(QWidget):
         self._set_busy(False)
         QMessageBox.warning(self, '만들기 실패', message)
 
-    def _on_generated(self, rows: List[Dict[str, Any]]):
+    def _on_generated(self, rows: list[dict[str, Any]]):
         self.generated_rows = rows
         self.results_table.setRowCount(0)
         for index, row in enumerate(rows, start=1):
@@ -337,7 +338,7 @@ class NumberGenerationPage(QWidget):
         else:
             self.app_window.show_status(f'{len(rows)}개 번호를 만들었어요.', 4000)
 
-    def _on_campaign_generated(self, payload: Dict[str, Any]):
+    def _on_campaign_generated(self, payload: dict[str, Any]):
         tickets = payload['tickets']
         if not tickets:
             QMessageBox.information(self, '묶음 구매', '만들어진 번호가 없습니다.')
@@ -374,14 +375,14 @@ class NumberGenerationPage(QWidget):
             return '보통'
         return '낮음'
 
-    def _format_explanation(self, explanation: Dict[str, Any]) -> str:
+    def _format_explanation(self, explanation: dict[str, Any]) -> str:
         summary = explanation.get('summary', {}) if isinstance(explanation, dict) else {}
         pair = self._level(summary.get('pairSynergy', 0))
         profile = self._level(summary.get('profileScore', 0))
         gap = self._level(summary.get('gapBalanceScore', 0))
         return f'함께 잘 나옴 {pair} · 고른 정도 {profile} · 간격 {gap}'
 
-    def _selected_rows(self) -> List[Dict[str, Any]]:
+    def _selected_rows(self) -> list[dict[str, Any]]:
         indexes = sorted({item.row() for item in self.results_table.selectedItems()})
         if not indexes:
             return list(self.generated_rows)

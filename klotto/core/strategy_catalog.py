@@ -1,9 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-BASE_PARAMS: Dict[str, Any] = {
+BASE_PARAMS: dict[str, Any] = {
     'simulationCount': 5000,
     'lookbackWindow': 20,
     'wheelPoolSize': None,
@@ -12,7 +12,7 @@ BASE_PARAMS: Dict[str, Any] = {
     'payoutMode': 'hybrid_dynamic_first',
 }
 
-EMPTY_FILTERS: Dict[str, Any] = {
+EMPTY_FILTERS: dict[str, Any] = {
     'oddEven': None,
     'highLow': None,
     'sumRange': None,
@@ -41,10 +41,10 @@ def _meta(
     *,
     description: str = '',
     experimental: bool = False,
-    scopes: Optional[List[str]] = None,
-    default_params: Optional[Dict[str, Any]] = None,
-    default_filters: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    scopes: list[str] | None = None,
+    default_params: dict[str, Any] | None = None,
+    default_filters: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     return {
         'id': strategy_id,
         'label': label,
@@ -58,7 +58,7 @@ def _meta(
     }
 
 
-STRATEGY_CATALOG: Dict[str, Dict[str, Any]] = {
+STRATEGY_CATALOG: dict[str, dict[str, Any]] = {
     'random_baseline': _meta('random_baseline', '완전 랜덤', 'A', '균등 확률 비복원 추출'),
     'ensemble_weighted': _meta('ensemble_weighted', '앙상블 가중치', 'A', '빈도/최근/공백 신호를 혼합'),
     'consensus_portfolio': _meta('consensus_portfolio', '컨센서스 포트폴리오', 'A', '강한 신호의 교집합을 다시 선별', default_params={'simulationCount': 6500}),
@@ -84,7 +84,7 @@ STRATEGY_CATALOG: Dict[str, Dict[str, Any]] = {
 }
 
 
-def resolve_strategy_id(value: Optional[str]) -> str:
+def resolve_strategy_id(value: str | None) -> str:
     if not value:
         return 'ensemble_weighted'
     if value in STRATEGY_CATALOG:
@@ -93,19 +93,19 @@ def resolve_strategy_id(value: Optional[str]) -> str:
 
 
 
-def get_strategy_meta(strategy_id: Optional[str]) -> Dict[str, Any]:
+def get_strategy_meta(strategy_id: str | None) -> dict[str, Any]:
     resolved = resolve_strategy_id(strategy_id)
     return STRATEGY_CATALOG.get(resolved, STRATEGY_CATALOG['ensemble_weighted'])
 
 
 
-def is_auto_strategy_id(value: Optional[str]) -> bool:
+def is_auto_strategy_id(value: str | None) -> bool:
     return resolve_strategy_id(value) in AUTO_STRATEGY_IDS
 
 
 
-def list_strategies(*, include_experimental: bool = False, scope: Optional[str] = None) -> List[Dict[str, Any]]:
-    items: List[Dict[str, Any]] = []
+def list_strategies(*, include_experimental: bool = False, scope: str | None = None) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
     for meta in STRATEGY_CATALOG.values():
         if meta.get('experimental') and not include_experimental:
             continue
@@ -117,7 +117,7 @@ def list_strategies(*, include_experimental: bool = False, scope: Optional[str] 
 
 
 
-def create_default_strategy_request(strategy_id: str = 'ensemble_weighted') -> Dict[str, Any]:
+def create_default_strategy_request(strategy_id: str = 'ensemble_weighted') -> dict[str, Any]:
     meta = get_strategy_meta(strategy_id)
     return {
         'strategyId': meta['id'],

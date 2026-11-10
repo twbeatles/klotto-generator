@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Sequence
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -26,7 +27,7 @@ from klotto.ui.dialogs import ExportImportDialog
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
-DATASET_LABELS: Dict[str, str] = {
+DATASET_LABELS: dict[str, str] = {
     'favorites': '즐겨찾기',
     'history': '만든 기록',
     'tickets': '구매 목록',
@@ -35,7 +36,7 @@ DATASET_LABELS: Dict[str, str] = {
     'pension720Campaigns': '연금복권 묶음',
 }
 
-SOURCE_LABELS: Dict[str, str] = {
+SOURCE_LABELS: dict[str, str] = {
     'recommendation': '추천받음',
     'campaign': '묶음 구매',
     'generator': '번호 생성',
@@ -44,7 +45,7 @@ SOURCE_LABELS: Dict[str, str] = {
 
 
 class DataPage(QWidget):
-    def __init__(self, app_window: 'LottoApp'):
+    def __init__(self, app_window: LottoApp):
         super().__init__(app_window)
         self.app_window = app_window
         layout = QVBoxLayout(self)
@@ -74,7 +75,7 @@ class DataPage(QWidget):
         layout.addLayout(actions)
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs, 1)
-        self.tables: Dict[str, QTableWidget] = {}
+        self.tables: dict[str, QTableWidget] = {}
         for name, headers in {
             'favorites': ['번호', '메모', '담은 날'],
             'history': ['번호', '만든 날'],
@@ -170,7 +171,7 @@ class DataPage(QWidget):
         self.app_window.refresh_all_views()
         self.app_window.show_status(f'{DATASET_LABELS.get(dataset, dataset)} 비우기 완료 ({removed}개)', 4000)
 
-    def _ticket_status(self, ticket: Dict[str, Any]) -> str:
+    def _ticket_status(self, ticket: dict[str, Any]) -> str:
         checked = ticket.get('checked')
         if not checked:
             return '결과 대기 중'
@@ -220,7 +221,7 @@ class DataPage(QWidget):
             f"구매 목록 {result['tickets']}장 · 묶음 {result['campaigns']}개",
         )
 
-    def list_preimport_snapshots(self) -> List[Path]:
+    def list_preimport_snapshots(self) -> list[Path]:
         state_dir = Path(self.app_window.store.state_file).parent
         return sorted(state_dir.glob('app_state.preimport-*.json'), reverse=True)
 

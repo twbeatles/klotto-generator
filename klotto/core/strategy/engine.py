@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from klotto.core.strategy.constants import (
     ADAPTIVE_SOURCE_STRATEGIES,
@@ -41,14 +42,14 @@ from klotto.core.strategy_filters import (
 
 
 class StrategyEngine:
-    def __init__(self, winning_stats: Optional[Sequence[Dict[str, Any]]] = None):
+    def __init__(self, winning_stats: Sequence[dict[str, Any]] | None = None):
         self.data = sorted(
             [dict(item) for item in (winning_stats or []) if item and str(item.get('draw_no', '')).strip()],
             key=lambda row: int(row.get('draw_no', 0)),
         )
-        self._analysis_cache: Dict[str, Dict[str, Any]] = {}
+        self._analysis_cache: dict[str, dict[str, Any]] = {}
 
-    def normalize_request(self, raw: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def normalize_request(self, raw: dict[str, Any] | None = None) -> dict[str, Any]:
         raw = raw or {}
         base = create_default_strategy_request(resolve_strategy_id(raw.get('strategyId')))
         meta = get_strategy_meta(base['strategyId'])
@@ -68,12 +69,12 @@ class StrategyEngine:
             'filters': filters,
         }
 
-    def get_data_before(self, draw_no: Optional[int] = None) -> List[Dict[str, Any]]:
+    def get_data_before(self, draw_no: int | None = None) -> list[dict[str, Any]]:
         if draw_no is None:
             return list(self.data)
         return [row for row in self.data if int(row.get('draw_no', 0)) < int(draw_no)]
 
-    def get_random_fn(self, seed: Optional[int] = None) -> Callable[[], float]:
+    def get_random_fn(self, seed: int | None = None) -> Callable[[], float]:
         if seed in (None, '', []):
             return random.random
         try:
@@ -81,7 +82,7 @@ class StrategyEngine:
         except (TypeError, ValueError):
             return random.random
 
-    def build_context(self, source_data: Sequence[Dict[str, Any]], lookback_window: int = 20) -> Dict[str, Any]:
+    def build_context(self, source_data: Sequence[dict[str, Any]], lookback_window: int = 20) -> dict[str, Any]:
         data = sorted([dict(item) for item in source_data], key=lambda row: int(row.get('draw_no', 0)))
         total_draws = len(data)
         normalized_lookback = max(1, int(lookback_window or 20))
@@ -98,11 +99,11 @@ class StrategyEngine:
         recent_pair_matrix = create_matrix(46)
         end_digit_recent = [0] * 10
         zone_recent = [0, 0, 0]
-        appearance_indexes: List[List[int]] = [[] for _ in range(46)]
-        draw_sums: List[int] = []
-        draw_acs: List[int] = []
-        recent_sums: List[int] = []
-        recent_acs: List[int] = []
+        appearance_indexes: list[list[int]] = [[] for _ in range(46)]
+        draw_sums: list[int] = []
+        draw_acs: list[int] = []
+        recent_sums: list[int] = []
+        recent_acs: list[int] = []
 
         for idx, draw in enumerate(data):
             numbers = get_numbers(draw)
@@ -197,14 +198,14 @@ class StrategyEngine:
             'recentAcStats': summarize_series(recent_acs),
         }
 
-    def compute_weights(self, request: Dict[str, Any], source_data: Sequence[Dict[str, Any]], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def compute_weights(self, request: dict[str, Any], source_data: Sequence[dict[str, Any]], options: dict[str, Any] | None = None) -> dict[str, Any]:
         normalized = self.normalize_request(request)
         return self.compute_weights_from_normalized(normalized, source_data, options or {})
 
-    def get_adaptive_candidate_strategies(self) -> List[str]:
+    def get_adaptive_candidate_strategies(self) -> list[str]:
         return list(ADAPTIVE_SOURCE_STRATEGIES)
 
-    def create_strategy_variant_request(self, normalized: Dict[str, Any], strategy_id: str) -> Dict[str, Any]:
+    def create_strategy_variant_request(self, normalized: dict[str, Any], strategy_id: str) -> dict[str, Any]:
         return {
             **normalized,
             'strategyId': strategy_id,
@@ -213,7 +214,7 @@ class StrategyEngine:
             'filters': dict(normalized.get('filters', {})),
         }
 
-    def evaluate_recent_strategy_performance(self, normalized: Dict[str, Any], source_data: Sequence[Dict[str, Any]], strategy_id: str, options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def evaluate_recent_strategy_performance(self, normalized: dict[str, Any], source_data: Sequence[dict[str, Any]], strategy_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         evaluation_window = min(max(int(options.get('evaluationWindow') or normalized['params'].get('lookbackWindow', 20)), 10), 30)
         evaluation_set_count = min(max(int(options.get('evaluationSetCount') or 5), 3), 5)
@@ -273,7 +274,7 @@ class StrategyEngine:
             'rankCounts': rank_counts,
         }
 
-    def resolve_adaptive_weights(self, normalized: Dict[str, Any], source_data: Sequence[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    def resolve_adaptive_weights(self, normalized: dict[str, Any], source_data: Sequence[dict[str, Any]], context: dict[str, Any]) -> dict[str, Any]:
         cache_key = create_adaptive_key(normalized, source_data)
         if cache_key in self._analysis_cache:
             return self._analysis_cache[cache_key]
@@ -340,7 +341,7 @@ class StrategyEngine:
         self._analysis_cache[cache_key] = resolved
         return resolved
 
-    def compute_weights_from_normalized(self, normalized: Dict[str, Any], source_data: Sequence[Dict[str, Any]], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def compute_weights_from_normalized(self, normalized: dict[str, Any], source_data: Sequence[dict[str, Any]], options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         context = options.get('context') or self.build_context(source_data, normalized['params']['lookbackWindow'])
         if normalized['strategyId'] in AUTO_STRATEGY_IDS:
@@ -455,7 +456,7 @@ class StrategyEngine:
             weights[number] = max(weight, 0.0001 if is_wheel else weight)
         return {'weights': weights, 'request': normalized, 'context': context, 'adaptive': None}
 
-    def prepare_execution(self, request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def prepare_execution(self, request: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         normalized_request = options.get('normalizedRequest') or self.normalize_request(request)
         source_data = options.get('sourceData') or self.data
@@ -472,7 +473,7 @@ class StrategyEngine:
             'adaptive': computed.get('adaptive'),
         }
 
-    def sample_with_constraints(self, weights: Sequence[float], fixed: Optional[Sequence[int]] = None, exclude: Optional[Sequence[int]] = None, rng: Optional[Callable[[], float]] = None) -> Optional[List[int]]:
+    def sample_with_constraints(self, weights: Sequence[float], fixed: Sequence[int] | None = None, exclude: Sequence[int] | None = None, rng: Callable[[], float] | None = None) -> list[int] | None:
         rng = rng or random.random
         fixed_unique = sorted({int(number) for number in (fixed or []) if 1 <= int(number) <= 45})
         exclude_set = {int(number) for number in (exclude or []) if 1 <= int(number) <= 45}
@@ -498,7 +499,7 @@ class StrategyEngine:
             pool.pop(index)
         return sorted(chosen)
 
-    def generate_wheel_set(self, weights: Sequence[float], request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Optional[List[int]]:
+    def generate_wheel_set(self, weights: Sequence[float], request: dict[str, Any], options: dict[str, Any] | None = None) -> list[int] | None:
         options = options or {}
         fixed = sorted({int(number) for number in (options.get('fixed') or []) if 1 <= int(number) <= 45})
         exclude = [int(number) for number in (options.get('exclude') or []) if 1 <= int(number) <= 45]
@@ -508,7 +509,7 @@ class StrategyEngine:
         seed_set = self.sample_with_constraints(weights, fixed, exclude, rng)
         if not seed_set:
             return None
-        candidates: List[int] = []
+        candidates: list[int] = []
         exclude_set = set(exclude)
         available = [number for number in range(1, 46) if number not in exclude_set]
         sorted_by_weight = sorted(available, key=lambda number: float(weights[number] if number < len(weights) else 1), reverse=True)
@@ -532,7 +533,7 @@ class StrategyEngine:
             output.append(dynamic_pool.pop(idx))
         return sorted(output) if len(output) == 6 else None
 
-    def generate_set_with_execution(self, execution: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Optional[List[int]]:
+    def generate_set_with_execution(self, execution: dict[str, Any], options: dict[str, Any] | None = None) -> list[int] | None:
         options = options or {}
         normalized = execution['normalizedRequest']
         filter_evaluator = options.get('filterEvaluator') or create_filter_evaluator(normalized.get('filters'))
@@ -551,16 +552,16 @@ class StrategyEngine:
                 return fallback
         return None
 
-    def generate_set(self, request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Optional[List[int]]:
+    def generate_set(self, request: dict[str, Any], options: dict[str, Any] | None = None) -> list[int] | None:
         options = options or {}
         execution = options.get('execution') or self.prepare_execution(request, options)
         return self.generate_set_with_execution(execution, options)
 
-    def generate_multiple_sets(self, count: int, request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> List[List[int]]:
+    def generate_multiple_sets(self, count: int, request: dict[str, Any], options: dict[str, Any] | None = None) -> list[list[int]]:
         options = options or {}
         quantity = max(1, int(count or 1))
         unique: set[str] = set()
-        result: List[List[int]] = []
+        result: list[list[int]] = []
         execution = options.get('execution') or self.prepare_execution(request, options)
         filter_evaluator = options.get('filterEvaluator') or create_filter_evaluator(execution['normalizedRequest'].get('filters'))
         rng = options.get('rng') or execution['rng']
@@ -579,7 +580,7 @@ class StrategyEngine:
             result.append(current)
         return result
 
-    def simulate_weights(self, request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def simulate_weights(self, request: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         execution = options.get('execution') or self.prepare_execution(request, options)
         normalized = execution['normalizedRequest']
@@ -599,7 +600,7 @@ class StrategyEngine:
             return {'weights': [1] * 46, 'request': normalized, 'diagnostics': {'accepted': 0, 'simulationCount': sim_count, 'fallbackMode': 'uniform_weights'}}
         return {'weights': counts, 'request': normalized, 'diagnostics': {'accepted': accepted, 'simulationCount': sim_count, 'fallbackMode': 'none'}}
 
-    def score_set_candidate(self, numbers: Sequence[int], request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    def score_set_candidate(self, numbers: Sequence[int], request: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any] | None:
         options = options or {}
         candidate = sort_candidate(numbers)
         if not candidate:
@@ -662,15 +663,15 @@ class StrategyEngine:
             },
         }
 
-    def recommend_from_simulation(self, request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def recommend_from_simulation(self, request: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         set_count = max(1, int(options.get('setCount') or 5))
         execution = options.get('execution') or self.prepare_execution(request, options)
         simulation = self.simulate_weights(request, {**options, 'execution': execution})
         rng = options.get('rng') or self.get_random_fn(simulation['request']['params'].get('seed'))
         filter_evaluator = options.get('filterEvaluator') or create_filter_evaluator(simulation['request'].get('filters'))
-        unique: Dict[str, Dict[str, Any]] = {}
-        output: List[List[int]] = []
+        unique: dict[str, dict[str, Any]] = {}
+        output: list[list[int]] = []
         attempts = 0
         candidate_pool_target = max(set_count * 40, 140)
         max_attempts = max(500, candidate_pool_target * 14)
@@ -717,7 +718,7 @@ class StrategyEngine:
             },
         }
 
-    def explain_set(self, numbers: Sequence[int], request: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    def explain_set(self, numbers: Sequence[int], request: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any] | None:
         options = options or {}
         candidate = sort_candidate(numbers)
         if not candidate:
@@ -797,7 +798,7 @@ class StrategyEngine:
             return 5
         return 0
 
-    def evaluate_ticket_set(self, ticket: Sequence[int], draw: Dict[str, Any], options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def evaluate_ticket_set(self, ticket: Sequence[int], draw: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
         options = options or {}
         if len(ticket) != 6 or not isinstance(draw, dict) or not isinstance(draw.get('numbers'), list):
             return {'rank': 0, 'prize': 0}

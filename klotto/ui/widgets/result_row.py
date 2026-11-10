@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
@@ -23,9 +23,9 @@ class ResultRow(QWidget):
     def __init__(
         self,
         index: int,
-        numbers: List[int],
-        analysis: Optional[Dict[str, Any]] = None,
-        matched_numbers: Optional[List[int]] = None,
+        numbers: list[int],
+        analysis: dict[str, Any] | None = None,
+        matched_numbers: list[int] | None = None,
     ):
         super().__init__()
         self.index = index

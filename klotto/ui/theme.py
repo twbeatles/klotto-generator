@@ -1,10 +1,10 @@
-from typing import Callable, Dict, List
+from collections.abc import Callable
 
 from klotto.config import THEMES
 from klotto.logging import logger
 
 
-def _widget_styles(theme: Dict[str, str]) -> str:
+def _widget_styles(theme: dict[str, str]) -> str:
     return f"""
         QWidget {{
             background-color: {theme['bg_primary']};
@@ -34,7 +34,7 @@ def _widget_styles(theme: Dict[str, str]) -> str:
     """
 
 
-def _input_styles(theme: Dict[str, str]) -> str:
+def _input_styles(theme: dict[str, str]) -> str:
     return f"""
         QLineEdit, QSpinBox, QComboBox, QTextEdit, QPlainTextEdit {{
             border: 1px solid {theme['border']};
@@ -67,7 +67,7 @@ def _input_styles(theme: Dict[str, str]) -> str:
     """
 
 
-def _checkbox_styles(theme: Dict[str, str]) -> str:
+def _checkbox_styles(theme: dict[str, str]) -> str:
     return f"""
         QCheckBox {{
             spacing: 10px;
@@ -94,7 +94,7 @@ def _checkbox_styles(theme: Dict[str, str]) -> str:
     """
 
 
-def _scroll_styles(theme: Dict[str, str]) -> str:
+def _scroll_styles(theme: dict[str, str]) -> str:
     return f"""
         QScrollArea {{
             background-color: {theme['bg_secondary']};
@@ -121,7 +121,7 @@ def _scroll_styles(theme: Dict[str, str]) -> str:
     """
 
 
-def _button_styles(theme: Dict[str, str], is_dark: bool) -> str:
+def _button_styles(theme: dict[str, str], is_dark: bool) -> str:
     clear_hover = "#8B9AAB" if not is_dark else "#7C8A9A"
     return f"""
         QPushButton {{
@@ -179,7 +179,7 @@ def _button_styles(theme: Dict[str, str], is_dark: bool) -> str:
     """
 
 
-def _utility_styles(theme: Dict[str, str]) -> str:
+def _utility_styles(theme: dict[str, str]) -> str:
     return f"""
         QStatusBar {{
             background-color: {theme['bg_secondary']};
@@ -285,10 +285,10 @@ class ThemeManager:
     """Manage the shared application theme."""
 
     _current_theme = "light"
-    _listeners: List[Callable[[], None]] = []
+    _listeners: list[Callable[[], None]] = []
 
     @classmethod
-    def get_theme(cls) -> Dict:
+    def get_theme(cls) -> dict:
         return THEMES[cls._current_theme]
 
     @classmethod

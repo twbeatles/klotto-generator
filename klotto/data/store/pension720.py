@@ -1,7 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Dict, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.data.pension720 import (
@@ -13,7 +14,7 @@ from klotto.data.store.api import StoreAPI
 
 class Pension720StoreMixin(StoreAPI):
     def settle_pension720_ticket_if_possible(
-        self, ticket: Dict[str, Any], stats: Sequence[Dict[str, Any]]
+        self, ticket: dict[str, Any], stats: Sequence[dict[str, Any]]
     ) -> bool:
         if not ticket or ticket.get('checked'):
             return False
@@ -47,7 +48,7 @@ class Pension720StoreMixin(StoreAPI):
         return True
 
     def settle_pension720_tickets_if_possible(
-        self, tickets: Sequence[Dict[str, Any]], stats: Sequence[Dict[str, Any]]
+        self, tickets: Sequence[dict[str, Any]], stats: Sequence[dict[str, Any]]
     ) -> int:
         settled = 0
         for ticket in tickets or []:
@@ -57,7 +58,7 @@ class Pension720StoreMixin(StoreAPI):
             self.save()
         return settled
 
-    def add_pension720_ticket(self, raw: Dict[str, Any], *, save: bool = True) -> Dict[str, Any]:
+    def add_pension720_ticket(self, raw: dict[str, Any], *, save: bool = True) -> dict[str, Any]:
         source = raw or {}
         ticket = self.normalize_pension720_ticket({**source, 'source': source.get('source') or 'recommendation'})
         if not ticket:
@@ -72,12 +73,12 @@ class Pension720StoreMixin(StoreAPI):
             self.save()
         return {'inserted': True, 'duplicate': False, 'ticket': ticket}
 
-    def add_pension720_tickets_bulk(self, items: Sequence[Any], *, save: bool = True) -> Dict[str, int]:
+    def add_pension720_tickets_bulk(self, items: Sequence[Any], *, save: bool = True) -> dict[str, int]:
         before = self.merge_pension720_tickets([], self.state['pension720Tickets'])
         before_keys = {self.build_pension720_ticket_key(item) for item in before}
         normalized_incoming = [ticket for ticket in (self.normalize_pension720_ticket(item) for item in items or []) if ticket]
         incoming_keys = {self.build_pension720_ticket_key(item) for item in normalized_incoming}
-        uncapped_by_key: Dict[str, Dict[str, Any]] = {}
+        uncapped_by_key: dict[str, dict[str, Any]] = {}
         for item in [*before, *normalized_incoming]:
             key = self.build_pension720_ticket_key(item)
             if key not in uncapped_by_key:
@@ -111,7 +112,7 @@ class Pension720StoreMixin(StoreAPI):
             self.save()
         return removed
 
-    def prune_pension720_campaigns_without_tickets(self, *, save: bool = True) -> Dict[str, Any]:
+    def prune_pension720_campaigns_without_tickets(self, *, save: bool = True) -> dict[str, Any]:
         linked_ids = {str(ticket.get('campaignId') or '').strip() for ticket in self.state['pension720Tickets'] if ticket.get('campaignId')}
         kept = []
         removed = []
@@ -127,7 +128,7 @@ class Pension720StoreMixin(StoreAPI):
                 self.save()
         return {'campaigns': self.state['pension720Campaigns'], 'removed': removed}
 
-    def add_pension720_campaign(self, entry: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def add_pension720_campaign(self, entry: dict[str, Any]) -> dict[str, Any] | None:
         campaign = self.normalize_pension720_campaign(entry)
         if not campaign:
             return None
@@ -139,7 +140,7 @@ class Pension720StoreMixin(StoreAPI):
         target = str(campaign_id or '').strip()
         return len([ticket for ticket in self.state['pension720Tickets'] if str(ticket.get('campaignId') or '') == target])
 
-    def remove_pension720_campaign(self, campaign_id: str, *, cascade_tickets: bool = True) -> Dict[str, Any]:
+    def remove_pension720_campaign(self, campaign_id: str, *, cascade_tickets: bool = True) -> dict[str, Any]:
         target = str(campaign_id or '').strip()
         before_campaigns = len(self.state['pension720Campaigns'])
         self.state['pension720Campaigns'] = [campaign for campaign in self.state['pension720Campaigns'] if campaign.get('id') != target]
@@ -153,7 +154,7 @@ class Pension720StoreMixin(StoreAPI):
             self.save()
         return {'removedCampaign': removed_campaign, 'removedTickets': removed_tickets}
 
-    def clear_pension720_campaigns(self, *, cascade_tickets: bool = True) -> Dict[str, int]:
+    def clear_pension720_campaigns(self, *, cascade_tickets: bool = True) -> dict[str, int]:
         campaign_ids = {str(campaign.get('id') or '') for campaign in self.state['pension720Campaigns']}
         removed_campaigns = len(campaign_ids)
         removed_tickets = 0

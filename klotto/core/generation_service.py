@@ -1,6 +1,5 @@
 import random
 from dataclasses import dataclass, field
-from typing import Dict, List, Set, Tuple
 
 from klotto.core.generator import GenerationFailure, SmartNumberGenerator
 from klotto.core.lotto_rules import (
@@ -18,17 +17,17 @@ class GenerationRequest:
     prefer_hot: bool
     balance_mode: bool
     limit_consecutive: bool
-    fixed_nums: Set[int] = field(default_factory=set)
-    exclude_nums: Set[int] = field(default_factory=set)
+    fixed_nums: set[int] = field(default_factory=set)
+    exclude_nums: set[int] = field(default_factory=set)
     max_generate_retries: int = 100
 
 
 @dataclass(frozen=True)
 class GenerationResult:
     requested_count: int
-    generated_sets: List[List[int]]
+    generated_sets: list[list[int]]
     failed_count: int
-    failure_reasons: Dict[str, int]
+    failure_reasons: dict[str, int]
 
 
 class GenerationService:
@@ -54,14 +53,14 @@ class GenerationService:
             if balance_error:
                 raise ValueError(balance_error)
 
-        generated_sets: List[List[int]] = []
+        generated_sets: list[list[int]] = []
         failed_count = 0
         existing_keys = self.history_manager.get_number_keys()
-        generated_keys: Set[Tuple[int, ...]] = set()
+        generated_keys: set[tuple[int, ...]] = set()
         failure_reasons = {key: 0 for key in self.FAILURE_KEYS}
 
         for _ in range(request.count):
-            numbers: List[int] = []
+            numbers: list[int] = []
             valid = False
 
             for _ in range(request.max_generate_retries):

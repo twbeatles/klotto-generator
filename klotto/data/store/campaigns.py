@@ -1,12 +1,12 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.data.store.api import StoreAPI
 
 
-def campaign_size_error(weeks: Any, sets_per_unit: Any) -> Optional[str]:
+def campaign_size_error(weeks: Any, sets_per_unit: Any) -> str | None:
     """묶음 총량이 상한을 초과하면 오류 메시지, 아니면 None을 반환한다."""
     try:
         total = int(weeks) * int(sets_per_unit)
@@ -19,7 +19,7 @@ def campaign_size_error(weeks: Any, sets_per_unit: Any) -> Optional[str]:
 
 
 class CampaignStoreMixin(StoreAPI):
-    def prune_orphan_campaigns(self, *, save: bool = True) -> Dict[str, Any]:
+    def prune_orphan_campaigns(self, *, save: bool = True) -> dict[str, Any]:
         linked_ids = {str(ticket.get('campaignId') or '').strip() for ticket in self.state['ticketBook'] if ticket.get('campaignId')}
         kept = []
         removed = []
@@ -35,7 +35,7 @@ class CampaignStoreMixin(StoreAPI):
                 self.save()
         return {'campaigns': self.state['campaigns'], 'removed': removed}
 
-    def add_campaign(self, entry: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def add_campaign(self, entry: dict[str, Any]) -> dict[str, Any] | None:
         normalized = self.normalize_campaign_entry(entry)
         if not normalized:
             return None
@@ -43,7 +43,7 @@ class CampaignStoreMixin(StoreAPI):
         self.save()
         return normalized
 
-    def remove_campaign(self, campaign_id: str, *, cascade_tickets: bool = True) -> Dict[str, Any]:
+    def remove_campaign(self, campaign_id: str, *, cascade_tickets: bool = True) -> dict[str, Any]:
         before_campaigns = len(self.state['campaigns'])
         self.state['campaigns'] = [campaign for campaign in self.state['campaigns'] if campaign.get('id') != campaign_id]
         removed_campaign = before_campaigns != len(self.state['campaigns'])
@@ -56,7 +56,7 @@ class CampaignStoreMixin(StoreAPI):
             self.save()
         return {'removedCampaign': removed_campaign, 'removedTickets': removed_tickets}
 
-    def clear_campaigns(self, *, cascade_tickets: bool = True) -> Dict[str, int]:
+    def clear_campaigns(self, *, cascade_tickets: bool = True) -> dict[str, int]:
         campaign_ids = [campaign.get('id') for campaign in self.state['campaigns'] if campaign.get('id')]
         removed_campaigns = len(campaign_ids)
         removed_tickets = 0

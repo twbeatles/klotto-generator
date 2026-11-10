@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any
 
 from PySide6.QtWidgets import (
     QComboBox,
@@ -161,7 +161,7 @@ class ExportImportDialog(QDialog):
         imported_count = 0
 
         if target_idx == 0:
-            items_to_add: List[Dict[str, Any]] = []
+            items_to_add: list[dict[str, Any]] = []
             for item in data:
                 if not isinstance(item, dict):
                     continue
@@ -174,7 +174,7 @@ class ExportImportDialog(QDialog):
                 items_to_add.append({"numbers": numbers, "memo": memo})
             imported_count = self.favorites_manager.add_many(items_to_add)
         elif target_idx == 1:
-            history_sets: List[List[int]] = []
+            history_sets: list[list[int]] = []
             for item in data:
                 if not isinstance(item, dict):
                     continue

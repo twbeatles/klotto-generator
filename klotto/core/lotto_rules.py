@@ -1,4 +1,5 @@
-from typing import Any, Iterable, List, Optional, Sequence, Set
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 
 def safe_int(value: Any, default: int = 0) -> int:
@@ -8,12 +9,12 @@ def safe_int(value: Any, default: int = 0) -> int:
         return default
 
 
-def normalize_positive_int(value: Any) -> Optional[int]:
+def normalize_positive_int(value: Any) -> int | None:
     parsed = safe_int(value, default=0)
     return parsed if parsed > 0 else None
 
 
-def normalize_numbers(value: Any) -> Optional[List[int]]:
+def normalize_numbers(value: Any) -> list[int] | None:
     if not isinstance(value, (list, tuple, set)):
         return None
 
@@ -29,7 +30,7 @@ def normalize_numbers(value: Any) -> Optional[List[int]]:
     return numbers
 
 
-def normalize_bonus(value: Any, numbers: Sequence[int]) -> Optional[int]:
+def normalize_bonus(value: Any, numbers: Sequence[int]) -> int | None:
     bonus = normalize_positive_int(value)
     if bonus is None:
         return None
@@ -38,8 +39,8 @@ def normalize_bonus(value: Any, numbers: Sequence[int]) -> Optional[int]:
     return bonus
 
 
-def parse_number_expression(text: str, field_name: str = "번호") -> Set[int]:
-    parsed: Set[int] = set()
+def parse_number_expression(text: str, field_name: str = "번호") -> set[int]:
+    parsed: set[int] = set()
     raw = (text or "").strip()
     if not raw:
         return parsed
@@ -83,7 +84,7 @@ def validate_generation_constraints(
     exclude_nums: Iterable[int],
     *,
     max_fixed_nums: int = 6,
-) -> Optional[str]:
+) -> str | None:
     fixed_set = set(fixed_nums)
     exclude_set = set(exclude_nums)
 
@@ -110,7 +111,7 @@ def validate_balance_constraints(
     total_numbers: int = 6,
     min_odd_count: int = 2,
     max_odd_count: int = 4,
-) -> Optional[str]:
+) -> str | None:
     fixed_set = set(fixed_nums)
     exclude_set = set(exclude_nums)
     available = set(range(1, 46)) - fixed_set - exclude_set
@@ -136,7 +137,7 @@ def count_consecutive_pairs(numbers: Sequence[int]) -> int:
     return sum(1 for index in range(len(numbers) - 1) if numbers[index + 1] == numbers[index] + 1)
 
 
-def calculate_rank(match_count: int, bonus_matched: bool) -> Optional[int]:
+def calculate_rank(match_count: int, bonus_matched: bool) -> int | None:
     if match_count == 6:
         return 1
     if match_count == 5 and bonus_matched:

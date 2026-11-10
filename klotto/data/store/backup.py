@@ -1,14 +1,15 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Dict, Optional, Sequence, cast
+from collections.abc import Sequence
+from typing import Any, cast
 
 from klotto.config import APP_CONFIG
 from klotto.data.store.api import StoreAPI
 
 
 class BackupStoreMixin(StoreAPI):
-    def export_backup_payload(self) -> Dict[str, Any]:
+    def export_backup_payload(self) -> dict[str, Any]:
         return {
             'app': APP_CONFIG['APP_NAME'],
             'version': APP_CONFIG['VERSION'],
@@ -16,12 +17,12 @@ class BackupStoreMixin(StoreAPI):
             'state': self.clone_serializable_value(self.state),
         }
 
-    def import_backup_payload(self, payload: Dict[str, Any], *, mode: str = 'merge', winning_data: Optional[Sequence[Dict[str, Any]]] = None) -> Dict[str, int]:
+    def import_backup_payload(self, payload: dict[str, Any], *, mode: str = 'merge', winning_data: Sequence[dict[str, Any]] | None = None) -> dict[str, int]:
         incoming_state = payload.get('state') if isinstance(payload.get('state'), dict) else payload
         if not isinstance(incoming_state, dict):
             raise ValueError('백업 형식이 올바르지 않습니다.')
         if isinstance(payload.get('settings'), dict):
-            settings = cast(Dict[str, Any], payload.get('settings'))
+            settings = cast(dict[str, Any], payload.get('settings'))
             if isinstance(settings.get('strategyPrefs'), dict) and 'strategyPrefs' not in incoming_state:
                 incoming_state = {**incoming_state, 'strategyPrefs': settings['strategyPrefs']}
         normalized = self.merge_state(incoming_state)

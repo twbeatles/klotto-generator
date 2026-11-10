@@ -1,8 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import math
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 
 def clamp(value: Any, min_value: float, max_value: float, fallback: float) -> float:
@@ -36,16 +37,16 @@ def xorshift32(seed: int) -> Callable[[], float]:
     return next_value
 
 
-def create_matrix(size: int) -> List[List[int]]:
+def create_matrix(size: int) -> list[list[int]]:
     return [[0 for _ in range(size)] for _ in range(size)]
 
 
-def get_numbers(draw: Optional[Dict[str, Any]]) -> List[int]:
+def get_numbers(draw: dict[str, Any] | None) -> list[int]:
     numbers = draw.get('numbers', []) if isinstance(draw, dict) else []
     return sorted(int(number) for number in numbers if 1 <= int(number) <= 45)
 
 
-def summarize_series(series: Optional[Sequence[float]] = None) -> Dict[str, float]:
+def summarize_series(series: Sequence[float] | None = None) -> dict[str, float]:
     values = sorted(float(value) for value in (series or []))
     if not values:
         return {'mean': 0.0, 'median': 0.0, 'std': 1.0, 'min': 0.0, 'max': 0.0}
@@ -83,12 +84,12 @@ def compute_delta_affinity(number: int, last_draw: Sequence[int], avg_delta: flo
     return best
 
 
-def normalize_weights(weights: Sequence[float]) -> List[float]:
+def normalize_weights(weights: Sequence[float]) -> list[float]:
     max_value = max([float(weight) for weight in list(weights)[1:]] or [1.0])
     return [0.0] + [max(float(weight or 0), 0.0) / max_value for weight in list(weights)[1:]]
 
 
-def create_adaptive_key(normalized: Dict[str, Any], source_data: Sequence[Dict[str, Any]]) -> str:
+def create_adaptive_key(normalized: dict[str, Any], source_data: Sequence[dict[str, Any]]) -> str:
     last_draw_no = int(source_data[-1].get('draw_no', 0)) if source_data else 0
     return json.dumps(
         {
@@ -105,7 +106,7 @@ def create_adaptive_key(normalized: Dict[str, Any], source_data: Sequence[Dict[s
     )
 
 
-def sort_candidate(numbers: Sequence[int]) -> Optional[List[int]]:
+def sort_candidate(numbers: Sequence[int]) -> list[int] | None:
     try:
         candidate = sorted(int(number) for number in numbers)
     except (TypeError, ValueError):
@@ -120,7 +121,7 @@ def sort_candidate(numbers: Sequence[int]) -> Optional[List[int]]:
     return candidate
 
 
-def score_by_distance(value: float, stats: Optional[Dict[str, float]] = None, fallback_spread: float = 10) -> float:
+def score_by_distance(value: float, stats: dict[str, float] | None = None, fallback_spread: float = 10) -> float:
     stats = stats or {}
     median = float(stats.get('median', value))
     std = float(stats.get('std', 1))
@@ -128,7 +129,7 @@ def score_by_distance(value: float, stats: Optional[Dict[str, float]] = None, fa
     return clamp01(1 - (abs(value - median) / spread))
 
 
-def get_recommendation_mix(strategy_id: str) -> Dict[str, float]:
+def get_recommendation_mix(strategy_id: str) -> dict[str, float]:
     if strategy_id == 'pair_cooccurrence':
         return {'weight': 0.30, 'pair': 0.40, 'profile': 0.15, 'gap': 0.15}
     if strategy_id == 'stat_ac_sum':
@@ -149,8 +150,8 @@ def count_overlap(left: Sequence[int], right: Sequence[int]) -> int:
     return sum(1 for value in left if value in right_set)
 
 
-def pick_diverse_candidates(candidates: Sequence[Dict[str, Any]], set_count: int = 5) -> List[Dict[str, Any]]:
-    selected: List[Dict[str, Any]] = []
+def pick_diverse_candidates(candidates: Sequence[dict[str, Any]], set_count: int = 5) -> list[dict[str, Any]]:
+    selected: list[dict[str, Any]] = []
     overlap_caps = [3, 4, 5] if set_count > 3 else [4, 5]
     for cap in overlap_caps:
         for candidate in candidates:

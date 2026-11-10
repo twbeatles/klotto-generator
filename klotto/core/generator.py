@@ -1,5 +1,4 @@
 import random
-from typing import List, Optional, Set
 
 from klotto.core.lotto_rules import validate_balance_constraints
 from klotto.core.stats import WinningStatsManager
@@ -25,11 +24,11 @@ class SmartNumberGenerator:
 
     def generate_smart_numbers(
         self,
-        fixed_nums: Optional[Set[int]] = None,
-        exclude_nums: Optional[Set[int]] = None,
+        fixed_nums: set[int] | None = None,
+        exclude_nums: set[int] | None = None,
         prefer_hot: bool = True,
         balance_mode: bool = True,
-    ) -> List[int]:
+    ) -> list[int]:
         """스마트 번호 생성"""
         fixed_nums = fixed_nums or set()
         exclude_nums = exclude_nums or set()
@@ -109,9 +108,9 @@ class SmartNumberGenerator:
     def generate_balanced_set(
         self,
         count: int = 5,
-        fixed_nums: Optional[Set[int]] = None,
-        exclude_nums: Optional[Set[int]] = None,
-    ) -> List[List[int]]:
+        fixed_nums: set[int] | None = None,
+        exclude_nums: set[int] | None = None,
+    ) -> list[list[int]]:
         """균형 잡힌 세트 생성 (다양한 전략 조합)"""
         results = []
         strategies = [

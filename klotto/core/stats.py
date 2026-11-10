@@ -1,7 +1,8 @@
 import json
 import sqlite3
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, cast
+from typing import Any, cast
 
 from klotto.config import APP_CONFIG
 from klotto.core.lotto_rules import (
@@ -12,7 +13,7 @@ from klotto.core.lotto_rules import (
 )
 from klotto.logging import logger
 
-WinningRecord = Dict[str, Any]
+WinningRecord = dict[str, Any]
 UpsertStatus = str
 
 DB_LOCK_TIMEOUT_S = 30.0
@@ -100,11 +101,11 @@ class WinningStatsManager:
     def __init__(self):
         self.stats_file: Path = cast(Path, APP_CONFIG["WINNING_STATS_FILE"])
         self.db_path: Path = cast(Path, APP_CONFIG["LOTTO_HISTORY_DB"])
-        self.winning_data: List[WinningRecord] = []
-        self._draw_index: Dict[int, WinningRecord] = {}
-        self._frequency_cache: Optional[Dict[str, Any]] = None
-        self._range_cache: Optional[Dict[str, int]] = None
-        self._pair_cache: Optional[Dict[str, Any]] = None
+        self.winning_data: list[WinningRecord] = []
+        self._draw_index: dict[int, WinningRecord] = {}
+        self._frequency_cache: dict[str, Any] | None = None
+        self._range_cache: dict[str, int] | None = None
+        self._pair_cache: dict[str, Any] | None = None
         self._load()
 
     def _invalidate_analysis_cache(self):
@@ -144,11 +145,11 @@ class WinningStatsManager:
         numbers: Sequence[Any],
         bonus: Any,
         *,
-        draw_date: Optional[str] = None,
+        draw_date: str | None = None,
         first_prize: Any = None,
         first_winners: Any = None,
         total_sales: Any = None,
-    ) -> Optional[WinningRecord]:
+    ) -> WinningRecord | None:
         """입력 당첨 데이터 정규화 및 검증"""
         parsed_draw_no = normalize_positive_int(draw_no)
         parsed_numbers = normalize_numbers(numbers)
@@ -169,7 +170,7 @@ class WinningStatsManager:
             total_sales=self._normalize_metadata_value(total_sales),
         )
 
-    def _merge_records(self, existing: Optional[WinningRecord], incoming: WinningRecord) -> WinningRecord:
+    def _merge_records(self, existing: WinningRecord | None, incoming: WinningRecord) -> WinningRecord:
         if existing is None:
             return self._build_record(
                 incoming["draw_no"],
@@ -203,7 +204,7 @@ class WinningStatsManager:
             and int(left.get("total_sales", 0)) == int(right.get("total_sales", 0))
         )
 
-    def _record_from_row(self, row: Sequence[Any]) -> Optional[WinningRecord]:
+    def _record_from_row(self, row: Sequence[Any]) -> WinningRecord | None:
         if len(row) < 12:
             return None
         return self._normalize_draw_input(
@@ -216,7 +217,7 @@ class WinningStatsManager:
             total_sales=row[11],
         )
 
-    def _set_winning_data(self, data: List[WinningRecord]):
+    def _set_winning_data(self, data: list[WinningRecord]):
         self.winning_data = sorted(
             [dict(record) for record in data if isinstance(record, dict)],
             key=lambda record: int(record.get("draw_no", 0)),
@@ -281,7 +282,7 @@ class WinningStatsManager:
             if not rows:
                 return False
 
-            parsed_data: List[WinningRecord] = []
+            parsed_data: list[WinningRecord] = []
             invalid_count = 0
             for row in rows:
                 record = self._record_from_row(row)
@@ -303,7 +304,7 @@ class WinningStatsManager:
             logger.error("Failed to load from DB: %s", exc)
             return False
 
-    def _load_record_from_db(self, draw_no: int) -> Optional[WinningRecord]:
+    def _load_record_from_db(self, draw_no: int) -> WinningRecord | None:
         if not self.db_path or not self.db_path.exists():
             return None
 
@@ -329,7 +330,7 @@ class WinningStatsManager:
             return None
         return self._record_from_row(row)
 
-    def _get_existing_record(self, draw_no: int) -> Optional[WinningRecord]:
+    def _get_existing_record(self, draw_no: int) -> WinningRecord | None:
         db_record = self._load_record_from_db(draw_no)
         if db_record:
             return db_record
@@ -367,10 +368,10 @@ class WinningStatsManager:
         """JSON 파일에서 통계 데이터 로드 (폴백)"""
         try:
             if self.stats_file and self.stats_file.exists():
-                with open(self.stats_file, "r", encoding="utf-8") as file:
+                with open(self.stats_file, encoding="utf-8") as file:
                     loaded = json.load(file)
 
-                parsed_data: List[WinningRecord] = []
+                parsed_data: list[WinningRecord] = []
                 seen_draws = set()
                 for item in loaded if isinstance(loaded, list) else []:
                     if not isinstance(item, dict):
@@ -415,10 +416,10 @@ class WinningStatsManager:
     def upsert_winning_data(
         self,
         draw_no: int,
-        numbers: List[int],
+        numbers: list[int],
         bonus: int,
         *,
-        draw_date: Optional[str] = None,
+        draw_date: str | None = None,
         first_prize: Any = None,
         first_winners: Any = None,
         total_sales: Any = None,
@@ -464,9 +465,9 @@ class WinningStatsManager:
     def add_winning_data(
         self,
         draw_no: int,
-        numbers: List[int],
+        numbers: list[int],
         bonus: int,
-        draw_date: Optional[str] = None,
+        draw_date: str | None = None,
         *,
         first_prize: Any = None,
         first_winners: Any = None,
@@ -483,7 +484,7 @@ class WinningStatsManager:
             total_sales=total_sales,
         )
 
-    def get_draw_data(self, draw_no: int) -> Optional[WinningRecord]:
+    def get_draw_data(self, draw_no: int) -> WinningRecord | None:
         """특정 회차 데이터 반환"""
         try:
             target = int(draw_no)
@@ -509,7 +510,7 @@ class WinningStatsManager:
         if self.db_path and self.db_path.exists():
             self._load_from_db()
 
-    def get_frequency_analysis(self) -> Dict[str, Any]:
+    def get_frequency_analysis(self) -> dict[str, Any]:
         """번호별 출현 빈도 분석"""
         if self._frequency_cache is not None:
             return dict(self._frequency_cache)
@@ -539,7 +540,7 @@ class WinningStatsManager:
         }
         return dict(self._frequency_cache)
 
-    def get_range_distribution(self) -> Dict[str, int]:
+    def get_range_distribution(self) -> dict[str, int]:
         """번호대별 분포 분석"""
         if self._range_cache is not None:
             return dict(self._range_cache)
@@ -562,7 +563,7 @@ class WinningStatsManager:
         self._range_cache = ranges
         return dict(ranges)
 
-    def get_pair_analysis(self) -> Dict[str, Any]:
+    def get_pair_analysis(self) -> dict[str, Any]:
         """연속 당첨 쌍 분석 (같이 나온 번호 쌍)"""
         if self._pair_cache is not None:
             return dict(self._pair_cache)
@@ -570,7 +571,7 @@ class WinningStatsManager:
         if not self.winning_data:
             return {}
 
-        pair_counts: Dict[tuple[int, int], int] = {}
+        pair_counts: dict[tuple[int, int], int] = {}
         for data in self.winning_data:
             nums = data["numbers"]
             for i in range(len(nums)):
@@ -582,6 +583,6 @@ class WinningStatsManager:
         self._pair_cache = {"top_pairs": sorted_pairs[:10]}
         return dict(self._pair_cache)
 
-    def get_recent_trend(self, count: int = 10) -> List[WinningRecord]:
+    def get_recent_trend(self, count: int = 10) -> list[WinningRecord]:
         """최근 N회차 트렌드"""
         return [dict(item) for item in self.winning_data[:count]]

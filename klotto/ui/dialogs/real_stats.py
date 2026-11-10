@@ -1,4 +1,3 @@
-from typing import List
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -32,7 +31,7 @@ class RealStatsDialog(QDialog):
         self._pending_sync_count = 0
         self._sync_saved_count = 0
         self._sync_latest_count = 0
-        self._sync_failed_messages: List[str] = []
+        self._sync_failed_messages: list[str] = []
 
         self.setWindowTitle("실제 당첨 번호 통계")
         self.setMinimumSize(600, 550)

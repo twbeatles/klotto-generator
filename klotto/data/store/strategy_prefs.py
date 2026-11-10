@@ -1,24 +1,24 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.data.store.api import StoreAPI
 
 
 class StrategyPrefsMixin(StoreAPI):
-    def set_strategy_pref(self, scope: str, request: Dict[str, Any]) -> None:
+    def set_strategy_pref(self, scope: str, request: dict[str, Any]) -> None:
         if scope not in {'generator', 'ai', 'backtest', 'pension720'}:
             return
         self.state['strategyPrefs'][scope] = self.normalize_pension720_strategy_request(request) if scope == 'pension720' else self.normalize_strategy_request(request)
         self.save()
 
-    def get_strategy_pref(self, scope: str) -> Dict[str, Any]:
+    def get_strategy_pref(self, scope: str) -> dict[str, Any]:
         if scope == 'pension720':
             return self.normalize_pension720_strategy_request(self.state['strategyPrefs'].get(scope))
         return self.normalize_strategy_request(self.state['strategyPrefs'].get(scope))
 
-    def save_strategy_preset(self, scope: str, name: str, request: Dict[str, Any], description: str = '') -> Optional[Dict[str, Any]]:
+    def save_strategy_preset(self, scope: str, name: str, request: dict[str, Any], description: str = '') -> dict[str, Any] | None:
         preset = self.normalize_strategy_preset({'scope': scope, 'name': name, 'request': request, 'description': description})
         if not preset:
             return None

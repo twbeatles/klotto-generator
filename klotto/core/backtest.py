@@ -1,7 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.core.strategy_engine import StrategyEngine, resolve_payout_mode
@@ -10,20 +11,20 @@ from klotto.data.models import BacktestComparison
 
 @dataclass(slots=True)
 class BacktestResult:
-    summary: Dict[str, Any]
-    comparisons: List[Dict[str, Any]]
-    diagnostics: Dict[str, Any]
+    summary: dict[str, Any]
+    comparisons: list[dict[str, Any]]
+    diagnostics: dict[str, Any]
 
 
 
-def _to_canonical_request(request: Dict[str, Any] | str | None) -> Dict[str, Any]:
+def _to_canonical_request(request: dict[str, Any] | str | None) -> dict[str, Any]:
     if isinstance(request, dict) and request.get('strategyId'):
         return request
     return {'strategyId': str(request or 'random_baseline'), 'params': {}, 'filters': {}}
 
 
 
-def _create_report(strategy_id: str, payout_mode: str) -> Dict[str, Any]:
+def _create_report(strategy_id: str, payout_mode: str) -> dict[str, Any]:
     return {
         'strategyId': strategy_id,
         'payoutMode': payout_mode,
@@ -39,7 +40,7 @@ def _create_report(strategy_id: str, payout_mode: str) -> Dict[str, Any]:
 
 
 
-def _summarize_report(report: Dict[str, Any]) -> Dict[str, Any]:
+def _summarize_report(report: dict[str, Any]) -> dict[str, Any]:
     win_count = sum(int(report['counts'].get(rank, 0)) for rank in (1, 2, 3, 4, 5))
     roi = ((report['totalPrize'] - report['cost']) / report['cost']) * 100 if report['cost'] > 0 else 0.0
     hit_rate = (win_count / report['tickets']) * 100 if report['tickets'] > 0 else 0.0
@@ -64,11 +65,11 @@ def _summarize_report(report: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run_backtest(
-    stats_data: Sequence[Dict[str, Any]],
+    stats_data: Sequence[dict[str, Any]],
     start_draw: int,
     end_draw: int,
     qty: int,
-    strategy_requests: Optional[Iterable[Dict[str, Any] | str]] = None,
+    strategy_requests: Iterable[dict[str, Any] | str] | None = None,
     payout_mode: str = 'hybrid_dynamic_first',
 ) -> BacktestResult:
     start = int(start_draw)
@@ -89,7 +90,7 @@ def run_backtest(
     ticket_qty = max(1, int(qty or 1))
 
     processed_total = 0
-    comparisons: List[Dict[str, Any]] = []
+    comparisons: list[dict[str, Any]] = []
 
     for request in requests:
         normalized_request = normalization_engine.normalize_request(request)

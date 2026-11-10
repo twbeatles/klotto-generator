@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QCloseEvent
@@ -36,16 +36,16 @@ class WinningCheckDialog(QDialog):
         history_manager: HistoryManager,
         stats_manager: WinningStatsManager,
         parent=None,
-        qr_payload: Optional[Dict[str, Any]] = None,
+        qr_payload: dict[str, Any] | None = None,
     ):
         super().__init__(parent)
         self.favorites_manager = favorites_manager
         self.history_manager = history_manager
         self.stats_manager = stats_manager
         self.qr_payload = qr_payload
-        self._pending_qr_payload: Optional[Dict[str, Any]] = None
-        self._qr_network_manager: Optional[LottoNetworkManager] = None
-        self._source_items: List[Dict[str, Any]] = []
+        self._pending_qr_payload: dict[str, Any] | None = None
+        self._qr_network_manager: LottoNetworkManager | None = None
+        self._source_items: list[dict[str, Any]] = []
 
         self.setWindowTitle("당첨 확인")
         self.setMinimumSize(650, 500)
@@ -137,7 +137,7 @@ class WinningCheckDialog(QDialog):
             if widget is not None:
                 widget.deleteLater()
 
-    def _add_info_result(self, text: str, color: Optional[str] = None):
+    def _add_info_result(self, text: str, color: str | None = None):
         theme = ThemeManager.get_theme()
         label = QLabel(text)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -147,10 +147,10 @@ class WinningCheckDialog(QDialog):
     def _build_result_row(
         self,
         header_text: str,
-        my_numbers: Set[int],
-        winning_numbers: Set[int],
+        my_numbers: set[int],
+        winning_numbers: set[int],
         bonus: int,
-    ) -> Tuple[QFrame, int, bool, Optional[int]]:
+    ) -> tuple[QFrame, int, bool, int | None]:
         theme = ThemeManager.get_theme()
         matched = my_numbers & winning_numbers
         match_count = len(matched)
@@ -257,7 +257,7 @@ class WinningCheckDialog(QDialog):
         if not found_any:
             self._add_info_result("3개 이상 일치하는 회차가 없습니다.")
 
-    def _normalize_qr_payload(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def _normalize_qr_payload(self, payload: dict[str, Any]) -> dict[str, Any] | None:
         try:
             draw_no = int(payload.get("draw_no", 0))
         except (TypeError, ValueError):
@@ -269,7 +269,7 @@ class WinningCheckDialog(QDialog):
         if not isinstance(sets, list):
             return None
 
-        normalized_sets: List[List[int]] = []
+        normalized_sets: list[list[int]] = []
         for entry in sets:
             normalized = normalize_numbers(entry)
             if normalized:
@@ -353,7 +353,7 @@ class WinningCheckDialog(QDialog):
         self._pending_qr_payload = None
         self.check_btn.setEnabled(True)
 
-    def _render_qr_results(self, payload: Dict[str, Any], draw_data: Dict[str, Any]):
+    def _render_qr_results(self, payload: dict[str, Any], draw_data: dict[str, Any]):
         self._clear_results()
         draw_no = int(draw_data.get("draw_no", payload["draw_no"]))
         draw_date = draw_data.get("date", "")
@@ -380,7 +380,7 @@ class WinningCheckDialog(QDialog):
 
         self.check_btn.setEnabled(True)
 
-    def closeEvent(self, a0: Optional[QCloseEvent]):
+    def closeEvent(self, a0: QCloseEvent | None):
         if self._qr_network_manager:
             self._qr_network_manager.cancel()
         if a0 is not None:

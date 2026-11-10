@@ -1,10 +1,10 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import datetime as dt
 import json
 import shutil
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 from uuid import uuid4
 
 from klotto.config import APP_CONFIG
@@ -19,18 +19,18 @@ from klotto.net.http import normalize_proxy_url
 
 
 class StoreBaseMixin(StoreAPI):
-    state_load_issue: Optional[str] = None
+    state_load_issue: str | None = None
 
-    def __init__(self, state_file: Optional[Path] = None):
+    def __init__(self, state_file: Path | None = None):
         self.state_file = state_file or APP_CONFIG['APP_STATE_FILE']
         self.favorites_file = APP_CONFIG['FAVORITES_FILE']
         self.history_file = APP_CONFIG['HISTORY_FILE']
         self.settings_file = APP_CONFIG['SETTINGS_FILE']
         self.state_load_issue = None
-        self.last_save_error: Optional[str] = None
-        self.state: Dict[str, Any] = self._load_state()
+        self.last_save_error: str | None = None
+        self.state: dict[str, Any] = self._load_state()
 
-    def create_default_state(self) -> Dict[str, Any]:
+    def create_default_state(self) -> dict[str, Any]:
         return {
             'favorites': [],
             'history': [],
@@ -90,7 +90,7 @@ class StoreBaseMixin(StoreAPI):
             return value
         if isinstance(value, (list, tuple)):
             return [self.clone_serializable_value(item) for item in value]
-        cloned: Dict[str, Any] = {}
+        cloned: dict[str, Any] = {}
         for key, item in value.items():
             if item is None or isinstance(item, (str, int, float, bool, list, tuple, dict)):
                 cloned[key] = self.clone_serializable_value(item)
@@ -105,7 +105,7 @@ class StoreBaseMixin(StoreAPI):
         except TypeError:
             return ''
 
-    def _load_state(self) -> Dict[str, Any]:
+    def _load_state(self) -> dict[str, Any]:
         raw = load_json_data(self.state_file, 'app_state', None)
         if isinstance(raw, dict):
             self.state_load_issue = None
@@ -125,7 +125,7 @@ class StoreBaseMixin(StoreAPI):
         if path is None or not path.exists():
             return False
         try:
-            with open(path, 'r', encoding='utf-8') as file:
+            with open(path, encoding='utf-8') as file:
                 json.load(file)
             return False
         except Exception:
@@ -142,7 +142,7 @@ class StoreBaseMixin(StoreAPI):
         logger.warning('Corrupt app_state detected; %s', message)
         return message
 
-    def _migrate_legacy_state(self) -> Dict[str, Any]:
+    def _migrate_legacy_state(self) -> dict[str, Any]:
         defaults = self.create_default_state()
         favorites = load_json_data(self.favorites_file, 'favorites', [])
         history = load_json_data(self.history_file, 'history', [])
@@ -156,12 +156,12 @@ class StoreBaseMixin(StoreAPI):
                 state['theme'] = theme
             state['windowGeometry'] = settings.get('window_geometry')
             raw_options = settings.get('options')
-            options: Dict[str, Any] = raw_options if isinstance(raw_options, dict) else {}
+            options: dict[str, Any] = raw_options if isinstance(raw_options, dict) else {}
             state['generatorOptions'] = {**defaults['generatorOptions'], **options}
         logger.info('Migrated legacy favorites/history/settings into app_state.json')
         return state
 
-    def merge_state(self, raw: Dict[str, Any]) -> Dict[str, Any]:
+    def merge_state(self, raw: dict[str, Any]) -> dict[str, Any]:
         defaults = self.create_default_state()
         state = dict(defaults)
         state['favorites'] = [entry for entry in (self.normalize_favorite_entry(item) for item in raw.get('favorites', [])) if entry]
@@ -176,12 +176,12 @@ class StoreBaseMixin(StoreAPI):
         raw_data_health = raw.get('dataHealth')
         raw_pension720_health = raw.get('pension720DataHealth')
         raw_generator_options = raw.get('generatorOptions')
-        incoming_prefs: Dict[str, Any] = raw_strategy_prefs if isinstance(raw_strategy_prefs, dict) else {}
-        alert_prefs_raw: Dict[str, Any] = raw_alert_prefs if isinstance(raw_alert_prefs, dict) else {}
-        sync_meta_raw: Dict[str, Any] = raw_sync_meta if isinstance(raw_sync_meta, dict) else {}
-        data_health_raw: Dict[str, Any] = raw_data_health if isinstance(raw_data_health, dict) else {}
-        pension720_health_raw: Dict[str, Any] = raw_pension720_health if isinstance(raw_pension720_health, dict) else {}
-        generator_options_raw: Dict[str, Any] = raw_generator_options if isinstance(raw_generator_options, dict) else {}
+        incoming_prefs: dict[str, Any] = raw_strategy_prefs if isinstance(raw_strategy_prefs, dict) else {}
+        alert_prefs_raw: dict[str, Any] = raw_alert_prefs if isinstance(raw_alert_prefs, dict) else {}
+        sync_meta_raw: dict[str, Any] = raw_sync_meta if isinstance(raw_sync_meta, dict) else {}
+        data_health_raw: dict[str, Any] = raw_data_health if isinstance(raw_data_health, dict) else {}
+        pension720_health_raw: dict[str, Any] = raw_pension720_health if isinstance(raw_pension720_health, dict) else {}
+        generator_options_raw: dict[str, Any] = raw_generator_options if isinstance(raw_generator_options, dict) else {}
         state['strategyPrefs'] = {
             'generator': self.normalize_strategy_request(incoming_prefs.get('generator') or defaults['strategyPrefs']['generator']),
             'ai': self.normalize_strategy_request(incoming_prefs.get('ai') or defaults['strategyPrefs']['ai']),

@@ -1,7 +1,7 @@
 import csv
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from klotto.core.lotto_rules import normalize_numbers, normalize_positive_int
 from klotto.data.pension720 import protect_spreadsheet_formula
@@ -23,13 +23,13 @@ class DataExporter:
     """데이터 내보내기/가져오기"""
 
     @staticmethod
-    def _normalize_numbers(numbers: Any) -> List[Any]:
+    def _normalize_numbers(numbers: Any) -> list[Any]:
         normalized = normalize_numbers(numbers)
         if normalized:
             return normalized
 
         values = list(numbers) if isinstance(numbers, (list, tuple, set)) else []
-        padded: List[Any] = []
+        padded: list[Any] = []
         for value in values[:6]:
             parsed = normalize_positive_int(value)
             padded.append(parsed if parsed is not None else '')
@@ -38,7 +38,7 @@ class DataExporter:
         return padded
     
     @staticmethod
-    def export_to_csv(data: List[Dict[str, Any]], filepath: str, data_type: str = 'favorites'):
+    def export_to_csv(data: list[dict[str, Any]], filepath: str, data_type: str = 'favorites'):
         """CSV로 내보내기"""
         try:
             with open(filepath, 'w', encoding='utf-8-sig', newline='') as f:
@@ -71,7 +71,7 @@ class DataExporter:
             return False
     
     @staticmethod
-    def export_to_json(data: List[Dict[str, Any]], filepath: str):
+    def export_to_json(data: list[dict[str, Any]], filepath: str):
         """JSON으로 내보내기"""
         try:
             with open(filepath, 'w', encoding='utf-8') as f:
@@ -94,13 +94,13 @@ class DataExporter:
             return False
     
     @staticmethod
-    def import_from_json(filepath: str) -> Optional[List[Dict[str, Any]]]:
+    def import_from_json(filepath: str) -> list[dict[str, Any]] | None:
         """JSON에서 가져오기"""
         try:
             if _json_import_too_large(filepath):
                 logger.error(f"Refusing oversized JSON import: {filepath}")
                 return None
-            with open(filepath, 'r', encoding='utf-8') as f:
+            with open(filepath, encoding='utf-8') as f:
                 data = json.load(f)
             logger.info(f"Imported {len(data)} items from {filepath}")
             return data
@@ -114,7 +114,7 @@ class DataExporter:
             if _json_import_too_large(filepath):
                 logger.error(f"Refusing oversized generic JSON import: {filepath}")
                 return None
-            with open(filepath, 'r', encoding='utf-8') as f:
+            with open(filepath, encoding='utf-8') as f:
                 data = json.load(f)
             logger.info(f"Imported generic JSON from {filepath}")
             return data

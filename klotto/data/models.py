@@ -1,7 +1,7 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 StrategyScope = Literal['generator', 'ai', 'backtest']
 DataHealthAvailability = Literal['full', 'partial', 'none']
@@ -14,20 +14,20 @@ PayoutMode = Literal['hybrid_dynamic_first', 'fast_fixed']
 class StrategyParams:
     simulationCount: int = 5000
     lookbackWindow: int = 20
-    wheelPoolSize: Optional[int] = None
-    wheelGuarantee: Optional[int] = None
-    seed: Optional[int] = None
+    wheelPoolSize: int | None = None
+    wheelGuarantee: int | None = None
+    seed: int | None = None
     payoutMode: PayoutMode = 'hybrid_dynamic_first'
 
 
 @dataclass(slots=True)
 class StrategyFilters:
-    oddEven: Optional[List[int]] = None
-    highLow: Optional[List[int]] = None
-    sumRange: Optional[List[int]] = None
-    acRange: Optional[List[int]] = None
-    maxConsecutivePairs: Optional[int] = None
-    endDigitUniqueMin: Optional[int] = None
+    oddEven: list[int] | None = None
+    highLow: list[int] | None = None
+    sumRange: list[int] | None = None
+    acRange: list[int] | None = None
+    maxConsecutivePairs: int | None = None
+    endDigitUniqueMin: int | None = None
 
 
 @dataclass(slots=True)
@@ -37,7 +37,7 @@ class StrategyRequest:
     params: StrategyParams = field(default_factory=StrategyParams)
     filters: StrategyFilters = field(default_factory=StrategyFilters)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'strategyId': self.strategy_id,
             'evidenceTier': self.evidence_tier,
@@ -52,7 +52,7 @@ class TicketCheck:
     rank: int
     checked_at: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'drawNo': self.draw_no,
             'rank': self.rank,
@@ -63,17 +63,17 @@ class TicketCheck:
 @dataclass(slots=True)
 class TicketEntry:
     id: str
-    numbers: List[int]
+    numbers: list[int]
     target_draw_no: int
     source: TicketSource = 'import'
     campaign_id: str = ''
-    strategy_request: Optional[Dict[str, Any]] = None
+    strategy_request: dict[str, Any] | None = None
     memo: str = ''
     created_at: str = ''
-    checked: Optional[TicketCheck] = None
+    checked: TicketCheck | None = None
     quantity: int = 1
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'numbers': list(self.numbers),
@@ -95,11 +95,11 @@ class CampaignEntry:
     start_draw_no: int
     weeks: int
     sets_per_week: int
-    strategy_request: Optional[Dict[str, Any]] = None
+    strategy_request: dict[str, Any] | None = None
     created_at: str = ''
     memo: str = ''
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'name': self.name,
@@ -117,16 +117,16 @@ class Pension720TicketEntry:
     id: str
     group: int
     number: str
-    digits: List[int] = field(default_factory=list)
+    digits: list[int] = field(default_factory=list)
     source: Pension720TicketSource = 'import'
-    target_draw_no: Optional[int] = None
+    target_draw_no: int | None = None
     campaign_id: str = ''
-    strategy_request: Optional[Dict[str, Any]] = None
+    strategy_request: dict[str, Any] | None = None
     score: float = 0.0
     memo: str = ''
     created_at: str = ''
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'group': self.group,
@@ -149,11 +149,11 @@ class Pension720CampaignEntry:
     start_draw_no: int
     weeks: int
     sets_per_draw: int
-    strategy_request: Optional[Dict[str, Any]] = None
+    strategy_request: dict[str, Any] | None = None
     created_at: str = ''
     memo: str = ''
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'name': self.name,
@@ -176,13 +176,13 @@ class BacktestComparison:
     generated_tickets: int
     cost: int
     total_prize: int
-    counts: Dict[int, int] = field(default_factory=dict)
+    counts: dict[int, int] = field(default_factory=dict)
     win_count: int = 0
     roi: float = 0.0
     hit_rate: float = 0.0
     fill_rate: float = 0.0
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'strategyId': self.strategy_id,
             'payoutMode': self.payout_mode,
@@ -211,7 +211,7 @@ class SyncMeta:
     last_warning_at: str = ''
     last_warning_message: str = ''
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'mode': self.mode,
             'currentSource': self.current_source,
@@ -231,7 +231,7 @@ class DataHealth:
     latest_draw_no: int = 0
     message: str = ''
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'availability': self.availability,
             'source': self.source,
@@ -246,7 +246,7 @@ class AlertPrefs:
     enable_system_notification: bool = False
     notify_on_new_result: bool = True
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'enableInApp': self.enable_in_app,
             'enableSystemNotification': self.enable_system_notification,
@@ -256,23 +256,23 @@ class AlertPrefs:
 
 @dataclass(slots=True)
 class AppState:
-    favorites: List[Dict[str, Any]] = field(default_factory=list)
-    history: List[Dict[str, Any]] = field(default_factory=list)
-    ticket_book: List[Dict[str, Any]] = field(default_factory=list)
-    campaigns: List[Dict[str, Any]] = field(default_factory=list)
-    pension720_tickets: List[Dict[str, Any]] = field(default_factory=list)
-    pension720_campaigns: List[Dict[str, Any]] = field(default_factory=list)
-    strategy_prefs: Dict[str, Any] = field(default_factory=dict)
-    strategy_presets: List[Dict[str, Any]] = field(default_factory=list)
-    alert_prefs: Dict[str, Any] = field(default_factory=dict)
-    sync_meta: Dict[str, Any] = field(default_factory=dict)
-    data_health: Dict[str, Any] = field(default_factory=dict)
+    favorites: list[dict[str, Any]] = field(default_factory=list)
+    history: list[dict[str, Any]] = field(default_factory=list)
+    ticket_book: list[dict[str, Any]] = field(default_factory=list)
+    campaigns: list[dict[str, Any]] = field(default_factory=list)
+    pension720_tickets: list[dict[str, Any]] = field(default_factory=list)
+    pension720_campaigns: list[dict[str, Any]] = field(default_factory=list)
+    strategy_prefs: dict[str, Any] = field(default_factory=dict)
+    strategy_presets: list[dict[str, Any]] = field(default_factory=list)
+    alert_prefs: dict[str, Any] = field(default_factory=dict)
+    sync_meta: dict[str, Any] = field(default_factory=dict)
+    data_health: dict[str, Any] = field(default_factory=dict)
     theme: str = 'light'
-    window_geometry: Optional[str] = None
+    window_geometry: str | None = None
     proxy_url: str = ''
-    generator_options: Dict[str, Any] = field(default_factory=dict)
+    generator_options: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             'favorites': list(self.favorites),
             'history': list(self.history),

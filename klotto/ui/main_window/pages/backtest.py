@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -27,10 +27,10 @@ if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
 class BacktestPage(QWidget):
-    def __init__(self, app_window: 'LottoApp'):
+    def __init__(self, app_window: LottoApp):
         super().__init__(app_window)
         self.app_window = app_window
-        self._task: Optional[TaskThread] = None
+        self._task: TaskThread | None = None
         layout = QVBoxLayout(self)
         top = QHBoxLayout()
         self.strategy_editor = StrategyRequestEditor('backtest', '시험에 쓸 기준 방식', store=self.app_window.store)
@@ -89,7 +89,7 @@ class BacktestPage(QWidget):
                 selected.add(strategy_id)
         return selected
 
-    def _populate_strategy_list(self, selected_ids: Optional[set[str]] = None):
+    def _populate_strategy_list(self, selected_ids: set[str] | None = None):
         preserved = selected_ids if selected_ids is not None else self._selected_strategy_ids()
         self.strategy_list.clear()
         for index in range(self.strategy_editor.strategy_combo.count()):
@@ -105,7 +105,7 @@ class BacktestPage(QWidget):
             if first_item is not None:
                 first_item.setSelected(True)
 
-    def _on_preset_applied(self, _preset: Dict[str, Any]):
+    def _on_preset_applied(self, _preset: dict[str, Any]):
         request = self.strategy_editor.build_request()
         self.app_window.store.set_strategy_pref('backtest', request)
         selected_strategy = str(request.get('strategyId') or '')
@@ -130,7 +130,7 @@ class BacktestPage(QWidget):
             strategy_requests.append({**request, 'strategyId': strategy_id})
         self.app_window.store.set_strategy_pref('backtest', request)
 
-        def task() -> Dict[str, Any]:
+        def task() -> dict[str, Any]:
             result = run_backtest(
                 self.app_window.stats_manager.winning_data,
                 self.start_draw_spin.value(),
@@ -149,7 +149,7 @@ class BacktestPage(QWidget):
         thread.finished.connect(lambda: self.run_btn.setEnabled(True))
         thread.start()
 
-    def _on_backtest_ready(self, payload: Dict[str, Any]):
+    def _on_backtest_ready(self, payload: dict[str, Any]):
         self.result_table.setRowCount(0)
         for row_data in payload.get('comparisons', []):
             row = self.result_table.rowCount()

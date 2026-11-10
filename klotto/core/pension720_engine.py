@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from klotto.core.pension720_strategy_catalog import (
     create_default_pension720_strategy_request,
@@ -20,7 +21,7 @@ def clamp_int(value: Any, min_value: int, max_value: int, fallback: int) -> int:
     return min(max_value, max(min_value, parsed))
 
 
-def clamp_nullable_int(value: Any, min_value: int, max_value: int) -> Optional[int]:
+def clamp_nullable_int(value: Any, min_value: int, max_value: int) -> int | None:
     if value in (None, '', []):
         return None
     return clamp_int(value, min_value, max_value, min_value)
@@ -39,7 +40,7 @@ def xorshift32(seed: int) -> Callable[[], float]:
     return next_value
 
 
-def weighted_pick(items: Sequence[Dict[str, Any]], rng: Callable[[], float]) -> Any:
+def weighted_pick(items: Sequence[dict[str, Any]], rng: Callable[[], float]) -> Any:
     safe_items = [item for item in items if float(item.get('weight') or 0) > 0]
     total = sum(float(item.get('weight') or 0) for item in safe_items)
     if not safe_items or total <= 0:
@@ -52,7 +53,7 @@ def weighted_pick(items: Sequence[Dict[str, Any]], rng: Callable[[], float]) -> 
     return safe_items[-1].get('value')
 
 
-def normalize_pair(value: Any, min_value: int, max_value: int) -> Optional[List[int]]:
+def normalize_pair(value: Any, min_value: int, max_value: int) -> list[int] | None:
     if not isinstance(value, (list, tuple)) or len(value) < 2:
         return None
     try:
@@ -65,7 +66,7 @@ def normalize_pair(value: Any, min_value: int, max_value: int) -> Optional[List[
     return [left, right] if left <= right else [right, left]
 
 
-def normalize_groups(value: Any) -> Optional[List[int]]:
+def normalize_groups(value: Any) -> list[int] | None:
     if value in (None, '', []):
         return None
     source = value if isinstance(value, (list, tuple, set)) else str(value).replace(';', ',').split(',')
@@ -73,7 +74,7 @@ def normalize_groups(value: Any) -> Optional[List[int]]:
     return groups or None
 
 
-def normalize_digit(value: Any) -> Optional[int]:
+def normalize_digit(value: Any) -> int | None:
     if value in (None, ''):
         return None
     try:
@@ -83,10 +84,10 @@ def normalize_digit(value: Any) -> Optional[int]:
     return digit if 0 <= digit <= 9 else None
 
 
-def normalize_fixed_digits(value: Any) -> Optional[List[Optional[int]]]:
+def normalize_fixed_digits(value: Any) -> list[int | None] | None:
     if value in (None, '', []):
         return None
-    out: List[Optional[int]] = [None] * 6
+    out: list[int | None] = [None] * 6
     found = False
     if isinstance(value, (list, tuple)):
         for pos, item in enumerate(list(value)[:6]):
@@ -110,10 +111,10 @@ def normalize_fixed_digits(value: Any) -> Optional[List[Optional[int]]]:
     return out if found else None
 
 
-def normalize_excluded_digits(value: Any) -> Optional[List[List[int]]]:
+def normalize_excluded_digits(value: Any) -> list[list[int]] | None:
     if value in (None, '', []):
         return None
-    out: List[List[int]] = [[] for _ in range(6)]
+    out: list[list[int]] = [[] for _ in range(6)]
     found = False
 
     def add_digit(pos: int, raw_digit: Any) -> None:
@@ -142,7 +143,7 @@ def normalize_excluded_digits(value: Any) -> Optional[List[List[int]]]:
     return [sorted(items) for items in out] if found else None
 
 
-def normalize_filters(filters: Dict[str, Any]) -> Dict[str, Any]:
+def normalize_filters(filters: dict[str, Any]) -> dict[str, Any]:
     return {
         'groups': normalize_groups(filters.get('groups')),
         'fixedDigits': normalize_fixed_digits(filters.get('fixedDigits')),
@@ -155,7 +156,7 @@ def normalize_filters(filters: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def apply_profile_defaults(params: Dict[str, Any], profile: str = '') -> Dict[str, Any]:
+def apply_profile_defaults(params: dict[str, Any], profile: str = '') -> dict[str, Any]:
     if profile == 'fast':
         return {**params, 'lookbackWindow': params.get('lookbackWindow') or 20, 'candidatePoolSize': params.get('candidatePoolSize') or 80}
     if profile == 'precise':
@@ -163,17 +164,17 @@ def apply_profile_defaults(params: Dict[str, Any], profile: str = '') -> Dict[st
     return {**params, 'lookbackWindow': params.get('lookbackWindow') or 40, 'candidatePoolSize': params.get('candidatePoolSize') or 140}
 
 
-def normalize_pension720_request(raw: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def normalize_pension720_request(raw: dict[str, Any] | None = None) -> dict[str, Any]:
     source = raw or {}
     profile = str(source.get('profile') or '') if source.get('profile') in {'fast', 'basic', 'precise'} else ''
     strategy_id = resolve_pension720_strategy_id(source.get('strategyId') or source.get('id') or profile or 'mixed_balance')
     defaults = create_default_pension720_strategy_request(strategy_id)
     params_value = source.get('params')
     filters_value = source.get('filters')
-    raw_params: Dict[str, Any] = dict(params_value) if isinstance(params_value, dict) else {}
-    raw_filters: Dict[str, Any] = dict(filters_value) if isinstance(filters_value, dict) else {}
-    default_params: Dict[str, Any] = dict(defaults.get('params') or {})
-    default_filters: Dict[str, Any] = dict(defaults.get('filters') or {})
+    raw_params: dict[str, Any] = dict(params_value) if isinstance(params_value, dict) else {}
+    raw_filters: dict[str, Any] = dict(filters_value) if isinstance(filters_value, dict) else {}
+    default_params: dict[str, Any] = dict(defaults.get('params') or {})
+    default_filters: dict[str, Any] = dict(defaults.get('filters') or {})
     params = apply_profile_defaults(
         {**default_params, **raw_params, 'seed': source.get('seed', raw_params.get('seed', default_params.get('seed')))},
         profile,
@@ -192,8 +193,8 @@ def normalize_pension720_request(raw: Optional[Dict[str, Any]] = None) -> Dict[s
     }
 
 
-def digit_frequency_meta(digits: Sequence[int]) -> Dict[str, int]:
-    counts: Dict[int, int] = {}
+def digit_frequency_meta(digits: Sequence[int]) -> dict[str, int]:
+    counts: dict[int, int] = {}
     for digit in digits:
         counts[digit] = counts.get(digit, 0) + 1
     return {'uniqueCount': len(counts), 'maxSame': max(counts.values()) if counts else 0}
@@ -204,14 +205,14 @@ def count_adjacent_flow(digits: Sequence[int]) -> int:
 
 
 class Pension720Engine:
-    def __init__(self, stats: Optional[Sequence[Dict[str, Any]]] = None):
+    def __init__(self, stats: Sequence[dict[str, Any]] | None = None):
         self.data = sorted(
             [draw for draw in (normalize_pension720_draw(row) for row in (stats or [])) if draw],
             key=lambda row: int(row['draw_no']),
         )
         self.analysis = self.build_analysis(self.data)
 
-    def build_analysis(self, source_data: Optional[Sequence[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def build_analysis(self, source_data: Sequence[dict[str, Any]] | None = None) -> dict[str, Any]:
         rows = [row for row in (source_data or self.data) if row]
         group_stats = {
             group: {'group': group, 'count': 0, 'rawCount': 0, 'recentCount': 0, 'lastSeenDrawNo': 0, 'score': 1.0, 'gap': 0}
@@ -258,11 +259,11 @@ class Pension720Engine:
             'digitGapStats': digit_gap_stats,
         }
 
-    def get_analysis_for_request(self, request: Dict[str, Any]) -> Dict[str, Any]:
+    def get_analysis_for_request(self, request: dict[str, Any]) -> dict[str, Any]:
         lookback = int(request.get('params', {}).get('lookbackWindow') or len(self.data) or 1)
         return self.build_analysis(self.data[-max(1, lookback):])
 
-    def create_rng(self, seed: Optional[int]) -> Callable[[], float]:
+    def create_rng(self, seed: int | None) -> Callable[[], float]:
         if seed not in (None, '', []):
             try:
                 return xorshift32(int(seed))
@@ -270,7 +271,7 @@ class Pension720Engine:
                 return random.random
         return random.random
 
-    def get_group_weight(self, item: Dict[str, Any], strategy_id: str) -> float:
+    def get_group_weight(self, item: dict[str, Any], strategy_id: str) -> float:
         if strategy_id == 'random_baseline':
             return 1.0
         if strategy_id == 'group_rotation':
@@ -279,7 +280,7 @@ class Pension720Engine:
             return 1 + float(item['score']) * 0.25 + min(10, float(item['gap']) * 0.8)
         return float(item['score'])
 
-    def pick_group(self, rng: Callable[[], float], analysis: Dict[str, Any], request: Dict[str, Any]) -> int:
+    def pick_group(self, rng: Callable[[], float], analysis: dict[str, Any], request: dict[str, Any]) -> int:
         allowed = set(request.get('filters', {}).get('groups') or [])
         items = [
             {'value': item['group'], 'weight': self.get_group_weight(item, request['strategyId'])}
@@ -289,7 +290,7 @@ class Pension720Engine:
         fallback = [{'value': item['group'], 'weight': 1} for item in analysis['groupStats']]
         return int(weighted_pick(items or fallback, rng) or 1)
 
-    def get_digit_weight(self, pos: int, digit: int, analysis: Dict[str, Any], request: Dict[str, Any]) -> float:
+    def get_digit_weight(self, pos: int, digit: int, analysis: dict[str, Any], request: dict[str, Any]) -> float:
         strategy_id = request['strategyId']
         if strategy_id == 'random_baseline':
             return 1.0
@@ -312,7 +313,7 @@ class Pension720Engine:
             return 1 + primary * 0.95 + bonus * 0.2
         return 1 + primary + bonus * 0.35 + min(4, gap * 0.08)
 
-    def get_exploration_rate(self, request: Dict[str, Any]) -> float:
+    def get_exploration_rate(self, request: dict[str, Any]) -> float:
         pool = int(request.get('params', {}).get('candidatePoolSize') or 140)
         if request.get('strategyId') == 'random_baseline':
             return 1.0
@@ -322,12 +323,12 @@ class Pension720Engine:
             return 0.5
         return 0.32
 
-    def pick_number(self, rng: Callable[[], float], analysis: Dict[str, Any], request: Dict[str, Any]) -> str:
+    def pick_number(self, rng: Callable[[], float], analysis: dict[str, Any], request: dict[str, Any]) -> str:
         filters = request.get('filters') or {}
         fixed = filters.get('fixedDigits')
         excluded = filters.get('excludedDigitsByPosition')
         exploration = self.get_exploration_rate(request)
-        digits: List[int] = []
+        digits: list[int] = []
         for pos in range(6):
             if isinstance(fixed, list) and fixed[pos] is not None:
                 digits.append(int(fixed[pos]))
@@ -343,7 +344,7 @@ class Pension720Engine:
             digits.append(int(weighted_pick(items, rng) or 0))
         return ''.join(str(digit) for digit in digits)
 
-    def passes_filters(self, group: int, number: str, request: Dict[str, Any]) -> bool:
+    def passes_filters(self, group: int, number: str, request: dict[str, Any]) -> bool:
         filters = request.get('filters') or {}
         digits = [int(char) for char in str(number or '') if char.isdigit()]
         if len(digits) != 6:
@@ -376,7 +377,7 @@ class Pension720Engine:
             return False
         return True
 
-    def score_candidate(self, group: int, number: str, analysis: Dict[str, Any], request: Dict[str, Any]) -> float:
+    def score_candidate(self, group: int, number: str, analysis: dict[str, Any], request: dict[str, Any]) -> float:
         digits = [int(char) for char in str(number)]
         group_score = float(next((item['score'] for item in analysis['groupStats'] if int(item['group']) == group), 1))
         digit_score = 0.0
@@ -397,7 +398,7 @@ class Pension720Engine:
         flow_bonus = count_adjacent_flow(digits) * 3 if request['strategyId'] == 'consecutive_pattern' else 0
         return round(group_score * 0.26 + digit_score * 0.74 + diversity_bonus + flow_bonus, 4)
 
-    def explain_candidate(self, group: int, number: str, analysis: Dict[str, Any], request: Dict[str, Any]) -> List[str]:
+    def explain_candidate(self, group: int, number: str, analysis: dict[str, Any], request: dict[str, Any]) -> list[str]:
         meta = get_pension720_strategy_meta(request['strategyId'])
         group_meta = next((item for item in analysis['groupStats'] if int(item['group']) == group), None)
         digits = [int(char) for char in str(number)]
@@ -422,14 +423,14 @@ class Pension720Engine:
             reasons.append(f"고유 숫자 {digit_frequency_meta(digits)['uniqueCount']}종")
         return reasons
 
-    def recommend(self, options: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    def recommend(self, options: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         raw_options = options or {}
         set_count = clamp_int(raw_options.get('setCount'), 1, 20, 5)
         request = normalize_pension720_request(raw_options.get('request') or raw_options.get('strategyRequest') or raw_options)
         rng = self.create_rng(raw_options.get('seed', request.get('params', {}).get('seed')))
         analysis = self.get_analysis_for_request(request)
         pool_size = max(set_count, int(request.get('params', {}).get('candidatePoolSize') or 140))
-        candidates: Dict[str, Dict[str, Any]] = {}
+        candidates: dict[str, dict[str, Any]] = {}
         max_attempts = max(pool_size * 12, set_count * 80)
         for _index in range(max_attempts):
             if len(candidates) >= pool_size:
@@ -459,7 +460,7 @@ class Pension720Engine:
             }
         return sorted(candidates.values(), key=lambda row: float(row['score']), reverse=True)[:set_count]
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> dict[str, Any]:
         return {
             'latestDrawNo': self.analysis['latestDrawNo'],
             'drawCount': self.analysis['drawCount'],

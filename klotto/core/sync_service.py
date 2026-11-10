@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List, Optional, cast
+from typing import Any, cast
 
 from PySide6.QtCore import QThread, Signal
 
@@ -63,7 +63,7 @@ class LottoSyncWorker(QThread):
             logger.error("Failed to read existing draws: %s", exc)
             return set()
 
-    def _get_sync_targets(self, current_draw: int) -> Dict[str, Any]:
+    def _get_sync_targets(self, current_draw: int) -> dict[str, Any]:
         existing = self._get_existing_draws()
         latest_existing = max(existing) if existing else 0
         allowed_missing = set(APP_CONFIG["ALLOWED_MISSING_DRAWS"])
@@ -84,7 +84,7 @@ class LottoSyncWorker(QThread):
                 if draw_no not in allowed_missing
             ]
             historical_batch = missing["historical"][: self.historical_batch_size]
-            ordered_targets: List[int] = []
+            ordered_targets: list[int] = []
             seen: set[int] = set()
             for draw_no in [*new_targets, *missing["recent"], *historical_batch]:
                 if draw_no > 0 and draw_no not in seen:
@@ -109,15 +109,15 @@ class LottoSyncWorker(QThread):
             return False
 
     def _apply_records_to_db(
-        self, records: List[Dict[str, Any]]
-    ) -> tuple[List[int], List[int]]:
+        self, records: list[dict[str, Any]]
+    ) -> tuple[list[int], list[int]]:
         """가져온 레코드를 워커 스레드에서 DB에 배치 반영한다.
 
         GUI 스레드에서 건당 upsert하던 기존 방식의 프리즈를 없애기 위함이다.
         100건 단위로 커밋하므로 중단·충돌 시에도 앞부분은 보존된다.
         """
-        applied: List[int] = []
-        failed: List[int] = []
+        applied: list[int] = []
+        failed: list[int] = []
         if not records:
             return applied, failed
         try:
@@ -154,7 +154,7 @@ class LottoSyncWorker(QThread):
             )
         return applied, failed
 
-    def _fetch_draw(self, draw_no: int) -> Optional[Dict[str, Any]]:
+    def _fetch_draw(self, draw_no: int) -> dict[str, Any] | None:
         attempts = 0
         while True:
             attempts += 1
@@ -175,13 +175,13 @@ class LottoSyncWorker(QThread):
     def _build_summary(
         self,
         *,
-        targets: List[int],
-        fetched_records: List[Dict[str, Any]],
-        failed_draws: List[int],
+        targets: list[int],
+        fetched_records: list[dict[str, Any]],
+        failed_draws: list[int],
         cancelled: bool,
         recent_missing_count: int,
         historical_missing_count: int,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if cancelled:
             status = "cancelled"
         elif failed_draws and not fetched_records:
@@ -234,8 +234,8 @@ class LottoSyncWorker(QThread):
             )
             return
 
-        fetched_records: List[Dict[str, Any]] = []
-        failed_draws: List[int] = []
+        fetched_records: list[dict[str, Any]] = []
+        failed_draws: list[int] = []
         cancelled = False
 
         for draw_no in targets:
@@ -277,7 +277,7 @@ class LottoSyncWorker(QThread):
         self.finished.emit(summary)
 
 
-def start_background_sync(stats_manager=None) -> Optional[LottoSyncWorker]:
+def start_background_sync(stats_manager=None) -> LottoSyncWorker | None:
     db_path = cast(Path, APP_CONFIG.get("LOTTO_HISTORY_DB"))
     if not db_path:
         return None
@@ -290,7 +290,7 @@ def start_background_sync(stats_manager=None) -> Optional[LottoSyncWorker]:
         historical_batch_size=int(APP_CONFIG["HISTORICAL_SYNC_BATCH_SIZE"]),
     )
 
-    def on_finished(summary: Dict[str, Any]):
+    def on_finished(summary: dict[str, Any]):
         fetched_records = summary.get("fetched_records", [])
         failed_draws = summary.get("failed_draws", [])
         cancelled = bool(summary.get("cancelled", False))

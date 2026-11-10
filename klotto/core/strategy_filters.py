@@ -1,13 +1,14 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
 from klotto.core.lotto_rules import count_consecutive_pairs
 
 
 class AdvancedMonteCarlo:
     @staticmethod
-    def weighted_sample(weights: Sequence[float], k: int = 6, rng: Callable[[], float] | None = None) -> List[int]:
+    def weighted_sample(weights: Sequence[float], k: int = 6, rng: Callable[[], float] | None = None) -> list[int]:
         random_fn = rng or __import__('random').random
         chosen: set[int] = set()
         safe_weights = list(weights) if len(weights) >= 46 else ([1.0] * 46)
@@ -45,10 +46,10 @@ class AdvancedMonteCarlo:
         return len(diffs) - 5
 
 
-FilterDict = Dict[str, Any]
+FilterDict = dict[str, Any]
 
 
-def _normalize_int(value: Any, min_value: int, max_value: int) -> Optional[int]:
+def _normalize_int(value: Any, min_value: int, max_value: int) -> int | None:
     if value in (None, '', []):
         return None
     try:
@@ -59,7 +60,7 @@ def _normalize_int(value: Any, min_value: int, max_value: int) -> Optional[int]:
 
 
 
-def _normalize_pair(value: Any) -> Optional[List[int]]:
+def _normalize_pair(value: Any) -> list[int] | None:
     if not isinstance(value, (list, tuple)) or len(value) < 2:
         return None
     try:
@@ -84,7 +85,7 @@ def sanitize_filters(filters: FilterDict | None = None) -> FilterDict:
 
 
 
-def _to_sorted_unique_numbers(numbers: Sequence[int], *, assume_sorted: bool = False) -> Optional[List[int]]:
+def _to_sorted_unique_numbers(numbers: Sequence[int], *, assume_sorted: bool = False) -> list[int] | None:
     if len(numbers) != 6:
         return None
     sorted_numbers = list(numbers) if assume_sorted else sorted(int(number) for number in numbers)

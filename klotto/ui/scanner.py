@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from importlib import import_module
-from typing import Any, Callable, Optional
+from typing import Any
 
 # Optional native extensions are loaded dynamically so editor analysis
 # stays clean even when scanner-specific packages are not installed.
@@ -26,7 +27,7 @@ from klotto.qr_utils import parse_lotto_qr_url
 from klotto.utils import ThemeManager, logger
 
 
-def decode_qr_text(raw_data: bytes) -> Optional[str]:
+def decode_qr_text(raw_data: bytes) -> str | None:
     """pyzbar 바이트 페이로드를 텍스트로 디코딩한다. 실패하면 None."""
     try:
         return bytes(raw_data).decode('utf-8')
@@ -39,7 +40,7 @@ def is_lotto_qr_url(text: str) -> bool:
     return 'dhlottery.co.kr' in (text or '')
 
 # Try importing pyzbar
-decode: Optional[Callable[[Any], Any]] = None
+decode: Callable[[Any], Any] | None = None
 try:
     decode = import_module("pyzbar.pyzbar").decode
     HAS_PYZBAR = True
@@ -88,7 +89,7 @@ class QRCodeScannerDialog(QDialog):
         self.setFixedSize(600, 500)
         
         self.scanned_data = None
-        self.camera_worker: Optional[CameraWorker] = None
+        self.camera_worker: CameraWorker | None = None
         
         self._setup_ui()
         self._apply_theme()
