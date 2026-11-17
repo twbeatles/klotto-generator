@@ -45,7 +45,9 @@ def should_check(path: Path) -> bool:
 
 
 def iter_text_files(root: Path) -> list[Path]:
-    return sorted(path for path in root.rglob("*") if path.is_file() and should_check(path))
+    return sorted(
+        path for path in root.rglob("*") if path.is_file() and should_check(path)
+    )
 
 
 def main() -> int:
@@ -63,7 +65,9 @@ def main() -> int:
             continue
 
         if "\ufffd" in text:
-            issues.append(f"{path.relative_to(repo_root)}: contains Unicode replacement characters")
+            issues.append(
+                f"{path.relative_to(repo_root)}: contains Unicode replacement characters"
+            )
 
     if issues:
         print("UTF-8 verification failed:")

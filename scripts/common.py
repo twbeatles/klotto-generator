@@ -22,6 +22,7 @@ def resolve_db_path() -> Path:
     ensure_repo_on_path()
     try:
         from klotto.config import APP_CONFIG
+
         db_path = APP_CONFIG.get("LOTTO_HISTORY_DB")
         if db_path:
             return Path(db_path)

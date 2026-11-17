@@ -22,7 +22,5 @@ class TaskThread(QThread):
             result = self.fn()
             self.resultReady.emit(result)
         except Exception as exc:  # pragma: no cover - surfaced to UI
-            logger.exception('Background task failed')
+            logger.exception("Background task failed")
             self.errorOccurred.emit(str(exc))
-
-

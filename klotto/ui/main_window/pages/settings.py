@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 if TYPE_CHECKING:
     from klotto.ui.main_window.window import LottoApp
 
+
 class SettingsPage(QWidget):
     syncRequested = Signal()
     fullRepairRequested = Signal()
@@ -37,37 +38,39 @@ class SettingsPage(QWidget):
         layout.addWidget(self.health_label)
         layout.addWidget(self.sync_label)
 
-        proxy_group = QGroupBox('인터넷 연결(회사·학교망)')
+        proxy_group = QGroupBox("인터넷 연결(회사·학교망)")
         proxy_layout = QHBoxLayout(proxy_group)
         self.proxy_input = QLineEdit()
-        self.proxy_input.setPlaceholderText('필요할 때만 입력 (예: http://127.0.0.1:8080)')
+        self.proxy_input.setPlaceholderText(
+            "필요할 때만 입력 (예: http://127.0.0.1:8080)"
+        )
         proxy_layout.addWidget(self.proxy_input, 1)
-        self.proxy_save_btn = QPushButton('저장')
+        self.proxy_save_btn = QPushButton("저장")
         self.proxy_save_btn.clicked.connect(self._save_proxy)
         proxy_layout.addWidget(self.proxy_save_btn)
         layout.addWidget(proxy_group)
 
-        alert_group = QGroupBox('알림 설정')
+        alert_group = QGroupBox("알림 설정")
         alert_layout = QVBoxLayout(alert_group)
-        self.enable_in_app_chk = QCheckBox('앱에서 알리기')
+        self.enable_in_app_chk = QCheckBox("앱에서 알리기")
         self.enable_in_app_chk.toggled.connect(self._save_alert_prefs)
         alert_layout.addWidget(self.enable_in_app_chk)
-        self.notify_new_result_chk = QCheckBox('새 당첨 결과가 나오면 알리기')
+        self.notify_new_result_chk = QCheckBox("새 당첨 결과가 나오면 알리기")
         self.notify_new_result_chk.toggled.connect(self._save_alert_prefs)
         alert_layout.addWidget(self.notify_new_result_chk)
-        self.system_notification_chk = QCheckBox('PC 알림으로 받기(준비 중)')
+        self.system_notification_chk = QCheckBox("PC 알림으로 받기(준비 중)")
         self.system_notification_chk.setEnabled(False)
         alert_layout.addWidget(self.system_notification_chk)
         layout.addWidget(alert_group)
 
         sync_actions = QHBoxLayout()
-        self.sync_btn = QPushButton('최신 정보 가져오기')
+        self.sync_btn = QPushButton("최신 정보 가져오기")
         self.sync_btn.clicked.connect(self.syncRequested.emit)
         sync_actions.addWidget(self.sync_btn)
-        self.full_repair_btn = QPushButton('빠진 회차 모두 채우기')
+        self.full_repair_btn = QPushButton("빠진 회차 모두 채우기")
         self.full_repair_btn.clicked.connect(self.fullRepairRequested.emit)
         sync_actions.addWidget(self.full_repair_btn)
-        self.cancel_btn = QPushButton('가져오기 중단')
+        self.cancel_btn = QPushButton("가져오기 중단")
         self.cancel_btn.clicked.connect(self.syncCancelRequested.emit)
         sync_actions.addWidget(self.cancel_btn)
         sync_actions.addStretch()
@@ -76,7 +79,7 @@ class SettingsPage(QWidget):
         self.sync_progress.setTextVisible(True)
         layout.addWidget(self.sync_progress)
 
-        self.theme_btn = QPushButton('밝기 바꾸기')
+        self.theme_btn = QPushButton("밝기 바꾸기")
         self.theme_btn.clicked.connect(self.app_window.toggle_theme)
         layout.addWidget(self.theme_btn)
         self.log = QTextEdit()
@@ -86,13 +89,15 @@ class SettingsPage(QWidget):
 
     @staticmethod
     def _data_state_label(availability: Any) -> str:
-        return {'full': '준비됨', 'partial': '더 필요함', 'none': '없음'}.get(str(availability or ''), '확인 중')
+        return {"full": "준비됨", "partial": "더 필요함", "none": "없음"}.get(
+            str(availability or ""), "확인 중"
+        )
 
     def refresh_status(self):
         self._is_refreshing = True
-        health = self.app_window.store.state['dataHealth']
-        pension_health = self.app_window.store.state.get('pension720DataHealth') or {}
-        sync_meta = self.app_window.store.state['syncMeta']
+        health = self.app_window.store.state["dataHealth"]
+        pension_health = self.app_window.store.state.get("pension720DataHealth") or {}
+        sync_meta = self.app_window.store.state["syncMeta"]
         alert_prefs = self.app_window.store.get_alert_prefs()
         self.health_label.setText(
             "\n".join(
@@ -102,21 +107,30 @@ class SettingsPage(QWidget):
                 ]
             )
         )
-        last_success = sync_meta.get('lastSuccessAt') or '-'
-        last_success_draw = sync_meta.get('lastSuccessDrawNo') or 0
-        last_notice = sync_meta.get('lastWarningMessage') or sync_meta.get('lastFailureMessage') or '-'
+        last_success = sync_meta.get("lastSuccessAt") or "-"
+        last_success_draw = sync_meta.get("lastSuccessDrawNo") or 0
+        last_notice = (
+            sync_meta.get("lastWarningMessage")
+            or sync_meta.get("lastFailureMessage")
+            or "-"
+        )
         self.sync_label.setText(
             "\n".join(
                 [
-                    f"마지막으로 가져온 정보: {last_success}" + (f" ({last_success_draw}회)" if last_success_draw else ''),
+                    f"마지막으로 가져온 정보: {last_success}"
+                    + (f" ({last_success_draw}회)" if last_success_draw else ""),
                     f"최근 안내: {last_notice}",
                 ]
             )
         )
-        self.proxy_input.setText(str(self.app_window.store.state.get('proxyUrl') or ''))
-        self.enable_in_app_chk.setChecked(bool(alert_prefs.get('enableInApp')))
-        self.notify_new_result_chk.setChecked(bool(alert_prefs.get('notifyOnNewResult')))
-        self.system_notification_chk.setChecked(bool(alert_prefs.get('enableSystemNotification')))
+        self.proxy_input.setText(str(self.app_window.store.state.get("proxyUrl") or ""))
+        self.enable_in_app_chk.setChecked(bool(alert_prefs.get("enableInApp")))
+        self.notify_new_result_chk.setChecked(
+            bool(alert_prefs.get("notifyOnNewResult"))
+        )
+        self.system_notification_chk.setChecked(
+            bool(alert_prefs.get("enableSystemNotification"))
+        )
         self._is_refreshing = False
 
     def append_log(self, message: str):
@@ -147,4 +161,3 @@ class SettingsPage(QWidget):
             enable_in_app=self.enable_in_app_chk.isChecked(),
             notify_on_new_result=self.notify_new_result_chk.isChecked(),
         )
-

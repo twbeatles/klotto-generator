@@ -48,8 +48,8 @@ class ResultRow(QWidget):
         idx_label.setStyleSheet(
             f"""
             QLabel {{
-                background-color: {theme['accent_light']};
-                color: {theme['accent']};
+                background-color: {theme["accent_light"]};
+                color: {theme["accent"]};
                 font-weight: bold;
                 font-size: 12px;
                 border-radius: 14px;
@@ -83,7 +83,9 @@ class ResultRow(QWidget):
             analysis_layout.setSpacing(8)
 
             sum_label = QLabel(f"합 {total}")
-            sum_label.setStyleSheet(f"color: {sum_color}; font-size: 12px; font-weight: bold;")
+            sum_label.setStyleSheet(
+                f"color: {sum_color}; font-size: 12px; font-weight: bold;"
+            )
             analysis_layout.addWidget(sum_label)
 
             ratio_label = QLabel(f"홀{odd}:짝{even}")
@@ -102,8 +104,8 @@ class ResultRow(QWidget):
             match_label.setStyleSheet(
                 f"""
                 QLabel {{
-                    background-color: {theme['success_light']};
-                    color: {theme['success']};
+                    background-color: {theme["success_light"]};
+                    color: {theme["success"]};
                     font-weight: bold;
                     font-size: 12px;
                     border-radius: 12px;
@@ -125,7 +127,7 @@ class ResultRow(QWidget):
                 border-radius: 14px;
             }}
             QPushButton:hover {{
-                background: {theme['bg_tertiary']};
+                background: {theme["bg_tertiary"]};
             }}
         """
         )
@@ -142,11 +144,11 @@ class ResultRow(QWidget):
                 background: transparent;
                 border: none;
                 font-size: 16px;
-                color: {theme['warning']};
+                color: {theme["warning"]};
                 border-radius: 14px;
             }}
             QPushButton:hover {{
-                background: {theme['warning_light']};
+                background: {theme["warning_light"]};
             }}
         """
         )
@@ -173,10 +175,10 @@ class ResultRow(QWidget):
             f"""
             QWidget {{
                 background-color: {bg_color};
-                border-bottom: 1px solid {theme['border_light']};
+                border-bottom: 1px solid {theme["border_light"]};
             }}
             QWidget:hover {{
-                background-color: {theme['bg_hover']};
+                background-color: {theme["bg_hover"]};
             }}
         """
         )

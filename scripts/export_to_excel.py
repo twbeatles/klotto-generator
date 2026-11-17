@@ -1,6 +1,7 @@
 """
 DB 데이터를 엑셀 파일로 내보내는 스크립트
 """
+
 import sqlite3
 from datetime import datetime
 from importlib import import_module
@@ -12,6 +13,7 @@ try:
 except ModuleNotFoundError:
     import sys
     from pathlib import Path
+
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from scripts.common import resolve_db_path
 
@@ -39,7 +41,9 @@ def ensure_openpyxl() -> bool:
         styles = import_module("openpyxl.styles")
         utils = import_module("openpyxl.utils")
     except ImportError:
-        print("엑셀 내보내기에는 `pip install -r requirements-optional.txt`가 필요합니다.")
+        print(
+            "엑셀 내보내기에는 `pip install -r requirements-optional.txt`가 필요합니다."
+        )
         return False
 
     Font = styles.Font
@@ -74,7 +78,7 @@ def export_to_excel(output_path: Path | None = None):
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
-        
+
         # Fetch all data
         cursor.execute("""
             SELECT draw_no, date, num1, num2, num3, num4, num5, num6, bonus, 
@@ -99,22 +103,34 @@ def export_to_excel(output_path: Path | None = None):
 
         # Define styles
         header_font = Font(bold=True, color="FFFFFF", size=11)
-        header_fill = PatternFill(start_color="3366FF", end_color="3366FF", fill_type="solid")
+        header_fill = PatternFill(
+            start_color="3366FF", end_color="3366FF", fill_type="solid"
+        )
         header_alignment = Alignment(horizontal="center", vertical="center")
         cell_alignment = Alignment(horizontal="center", vertical="center")
         thin_border = Border(
-            left=Side(style='thin'),
-            right=Side(style='thin'),
-            top=Side(style='thin'),
-            bottom=Side(style='thin')
+            left=Side(style="thin"),
+            right=Side(style="thin"),
+            top=Side(style="thin"),
+            bottom=Side(style="thin"),
         )
 
         # Headers
         headers = [
-            "회차", "추첨일", "번호1", "번호2", "번호3", "번호4", "번호5", "번호6", 
-            "보너스", "1등 상금(원)", "1등 당첨자", "총 판매액(원)"
+            "회차",
+            "추첨일",
+            "번호1",
+            "번호2",
+            "번호3",
+            "번호4",
+            "번호5",
+            "번호6",
+            "보너스",
+            "1등 상금(원)",
+            "1등 당첨자",
+            "총 판매액(원)",
         ]
-        
+
         for col, header in enumerate(headers, 1):
             cell = ws.cell(row=1, column=col, value=header)
             cell.font = header_font
@@ -128,10 +144,10 @@ def export_to_excel(output_path: Path | None = None):
                 cell = ws.cell(row=row_idx, column=col_idx, value=value)
                 cell.alignment = cell_alignment
                 cell.border = thin_border
-                
+
                 # Format currency columns
                 if col_idx in [10, 12] and value:  # prize_amount, total_sales
-                    cell.number_format = '#,##0'
+                    cell.number_format = "#,##0"
 
         # Adjust column widths
         column_widths = [8, 12, 8, 8, 8, 8, 8, 8, 8, 18, 12, 18]
@@ -139,7 +155,7 @@ def export_to_excel(output_path: Path | None = None):
             ws.column_dimensions[get_column_letter(i)].width = width
 
         # Freeze header row
-        ws.freeze_panes = 'A2'
+        ws.freeze_panes = "A2"
 
         # Save
         wb.save(output_path)
@@ -150,6 +166,7 @@ def export_to_excel(output_path: Path | None = None):
     except Exception as e:
         print(f"엑셀 내보내기 실패: {e}")
         return False
+
 
 if __name__ == "__main__":
     export_to_excel()

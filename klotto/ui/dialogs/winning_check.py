@@ -161,8 +161,8 @@ class WinningCheckDialog(QDialog):
         result_row.setStyleSheet(
             f"""
             QFrame {{
-                background-color: {theme['bg_secondary']};
-                border: 1px solid {theme['border']};
+                background-color: {theme["bg_secondary"]};
+                border: 1px solid {theme["border"]};
                 border-radius: 8px;
                 padding: 10px;
             }}
@@ -177,11 +177,21 @@ class WinningCheckDialog(QDialog):
 
         if rank:
             rank_label = QLabel(f"{rank}등")
-            rank_colors = {1: "#FF0000", 2: "#FF6600", 3: "#FFCC00", 4: "#00CC00", 5: "#0066CC"}
-            rank_label.setStyleSheet(f"font-weight: bold; color: {rank_colors.get(rank, theme['text_primary'])};")
+            rank_colors = {
+                1: "#FF0000",
+                2: "#FF6600",
+                3: "#FFCC00",
+                4: "#00CC00",
+                5: "#0066CC",
+            }
+            rank_label.setStyleSheet(
+                f"font-weight: bold; color: {rank_colors.get(rank, theme['text_primary'])};"
+            )
         else:
             rank_label = QLabel("미당첨")
-            rank_label.setStyleSheet(f"font-weight: bold; color: {theme['text_muted']};")
+            rank_label.setStyleSheet(
+                f"font-weight: bold; color: {theme['text_muted']};"
+            )
         header.addWidget(rank_label)
 
         match_text = f"일치: {match_count}개"
@@ -196,14 +206,18 @@ class WinningCheckDialog(QDialog):
         my_nums_layout = QHBoxLayout()
         my_nums_layout.addWidget(QLabel("내 번호:"))
         for number in sorted(my_numbers):
-            my_nums_layout.addWidget(LottoBall(number, size=30, highlighted=(number in matched)))
+            my_nums_layout.addWidget(
+                LottoBall(number, size=30, highlighted=(number in matched))
+            )
         my_nums_layout.addStretch()
         row_layout.addLayout(my_nums_layout)
 
         win_nums_layout = QHBoxLayout()
         win_nums_layout.addWidget(QLabel("당첨 번호:"))
         for number in sorted(winning_numbers):
-            win_nums_layout.addWidget(LottoBall(number, size=30, highlighted=(number in matched)))
+            win_nums_layout.addWidget(
+                LottoBall(number, size=30, highlighted=(number in matched))
+            )
         win_nums_layout.addWidget(QLabel("+"))
         win_nums_layout.addWidget(LottoBall(bonus, size=30, highlighted=bonus_matched))
         win_nums_layout.addWidget(QLabel("보너스"))
@@ -229,13 +243,18 @@ class WinningCheckDialog(QDialog):
 
         normalized = normalize_numbers(self._source_items[row].get("numbers", []))
         if not normalized:
-            self._add_info_result("선택한 번호 데이터 형식이 올바르지 않습니다.", ThemeManager.get_theme()["danger"])
+            self._add_info_result(
+                "선택한 번호 데이터 형식이 올바르지 않습니다.",
+                ThemeManager.get_theme()["danger"],
+            )
             return
         my_numbers = set(normalized)
 
         winning_data = self.stats_manager.winning_data
         if not winning_data:
-            self._add_info_result("확인할 당첨 정보가 없습니다.\n설정에서 최신 정보를 먼저 가져오세요.")
+            self._add_info_result(
+                "확인할 당첨 정보가 없습니다.\n설정에서 최신 정보를 먼저 가져오세요."
+            )
             return
 
         found_any = False
@@ -284,7 +303,10 @@ class WinningCheckDialog(QDialog):
         self._clear_results()
         normalized_payload = self._normalize_qr_payload(self.qr_payload or {})
         if not normalized_payload:
-            self._add_info_result("QR 데이터 형식이 올바르지 않습니다.", ThemeManager.get_theme()["danger"])
+            self._add_info_result(
+                "QR 데이터 형식이 올바르지 않습니다.",
+                ThemeManager.get_theme()["danger"],
+            )
             self.check_btn.setEnabled(True)
             return
 
@@ -349,7 +371,10 @@ class WinningCheckDialog(QDialog):
 
     def _on_qr_draw_error(self, msg: str):
         self._clear_results()
-        self._add_info_result(f"QR 회차 데이터를 가져오지 못했습니다.\n{msg}", ThemeManager.get_theme()["danger"])
+        self._add_info_result(
+            f"QR 회차 데이터를 가져오지 못했습니다.\n{msg}",
+            ThemeManager.get_theme()["danger"],
+        )
         self._pending_qr_payload = None
         self.check_btn.setEnabled(True)
 
@@ -358,14 +383,22 @@ class WinningCheckDialog(QDialog):
         draw_no = int(draw_data.get("draw_no", payload["draw_no"]))
         draw_date = draw_data.get("date", "")
         if draw_date:
-            self._add_info_result(f"기준 회차: {draw_no}회 ({draw_date})", ThemeManager.get_theme()["accent"])
+            self._add_info_result(
+                f"기준 회차: {draw_no}회 ({draw_date})",
+                ThemeManager.get_theme()["accent"],
+            )
         else:
-            self._add_info_result(f"기준 회차: {draw_no}회", ThemeManager.get_theme()["accent"])
+            self._add_info_result(
+                f"기준 회차: {draw_no}회", ThemeManager.get_theme()["accent"]
+            )
 
         winning_numbers = set(draw_data.get("numbers", []))
         bonus = int(draw_data.get("bonus", 0))
         if len(winning_numbers) != 6 or bonus < 1 or bonus > 45:
-            self._add_info_result("저장된 당첨 데이터가 올바르지 않습니다.", ThemeManager.get_theme()["danger"])
+            self._add_info_result(
+                "저장된 당첨 데이터가 올바르지 않습니다.",
+                ThemeManager.get_theme()["danger"],
+            )
             self.check_btn.setEnabled(True)
             return
 
@@ -391,22 +424,22 @@ class WinningCheckDialog(QDialog):
         self.setStyleSheet(
             f"""
             QDialog {{
-                background-color: {theme['bg_primary']};
+                background-color: {theme["bg_primary"]};
             }}
             QGroupBox {{
                 font-weight: bold;
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 8px;
                 margin-top: 10px;
                 padding-top: 10px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
             QGroupBox::title {{
                 subcontrol-origin: margin;
                 padding: 0 8px;
             }}
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 8px;
@@ -414,18 +447,18 @@ class WinningCheckDialog(QDialog):
                 padding: 10px;
             }}
             QPushButton:hover {{
-                background-color: {theme['accent_hover']};
+                background-color: {theme["accent_hover"]};
             }}
             QComboBox {{
                 padding: 8px;
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 6px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
             QListWidget {{
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 6px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
         """
         )

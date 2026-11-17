@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout
@@ -36,7 +35,9 @@ class QRCodeDialog(QDialog):
         nums_str = " ".join(f"{number:02d}" for number in self.numbers)
         info_label = QLabel(f"번호: {nums_str}")
         info_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        info_label.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {theme['text_primary']};")
+        info_label.setStyleSheet(
+            f"font-size: 14px; font-weight: bold; color: {theme['text_primary']};"
+        )
         layout.addWidget(info_label)
 
         self.qr_label = QLabel()
@@ -56,14 +57,14 @@ class QRCodeDialog(QDialog):
         close_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
                 padding: 8px 16px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['accent_hover']}; }}
+            QPushButton:hover {{ background-color: {theme["accent_hover"]}; }}
         """
         )
         close_btn.clicked.connect(self.accept)

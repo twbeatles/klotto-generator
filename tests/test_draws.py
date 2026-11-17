@@ -25,7 +25,7 @@ def test_split_missing_draws_separates_recent_and_historical_gaps():
     )
 
     assert result == {
-        'all': [3, 5, 8],
-        'recent': [8],
-        'historical': [3, 5],
+        "all": [3, 5, 8],
+        "recent": [8],
+        "historical": [3, 5],
     }

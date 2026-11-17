@@ -127,30 +127,32 @@ class LottoSyncWorker(QThread):
                 for index, record in enumerate(records):
                     if self._is_cancelled:
                         failed.extend(
-                            int(item.get('draw_no', 0))
+                            int(item.get("draw_no", 0))
                             for item in records[index:]
-                            if int(item.get('draw_no', 0) or 0) > 0
+                            if int(item.get("draw_no", 0) or 0) > 0
                         )
                         break
                     try:
                         upsert_draw_record(conn, record)
-                        applied.append(int(record['draw_no']))
+                        applied.append(int(record["draw_no"]))
                     except Exception as exc:
                         logger.error(
-                            'Failed to apply draw %s to DB: %s', record.get('draw_no'), exc
+                            "Failed to apply draw %s to DB: %s",
+                            record.get("draw_no"),
+                            exc,
                         )
-                        failed.append(int(record.get('draw_no', 0) or 0))
+                        failed.append(int(record.get("draw_no", 0) or 0))
                     if len(applied) % SYNC_DB_BATCH_SIZE == 0:
                         conn.commit()
                 conn.commit()
         except Exception as exc:
-            logger.error('Failed to open sync DB %s: %s', self.db_path, exc)
+            logger.error("Failed to open sync DB %s: %s", self.db_path, exc)
             applied_ids = set(applied)
             failed.extend(
-                int(record.get('draw_no', 0) or 0)
+                int(record.get("draw_no", 0) or 0)
                 for record in records
-                if int(record.get('draw_no', 0) or 0) > 0
-                and int(record.get('draw_no', 0) or 0) not in applied_ids
+                if int(record.get("draw_no", 0) or 0) > 0
+                and int(record.get("draw_no", 0) or 0) not in applied_ids
             )
         return applied, failed
 
@@ -167,7 +169,9 @@ class LottoSyncWorker(QThread):
                     return normalized
                 return None
             except Exception as exc:
-                logger.error("Fetch error for draw %s (attempt %s): %s", draw_no, attempts, exc)
+                logger.error(
+                    "Fetch error for draw %s (attempt %s): %s", draw_no, attempts, exc
+                )
                 if attempts >= 2 or self._is_cancelled:
                     return None
                 self.msleep(500)
@@ -211,7 +215,9 @@ class LottoSyncWorker(QThread):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
         if self.db_path.exists() and not self._draws_table_readable():
-            self.error.emit("당첨번호 데이터베이스를 읽을 수 없습니다. 데이터 파일을 확인한 뒤 다시 시도해 주세요.")
+            self.error.emit(
+                "당첨번호 데이터베이스를 읽을 수 없습니다. 데이터 파일을 확인한 뒤 다시 시도해 주세요."
+            )
             return
 
         current_draw = estimate_latest_draw()
@@ -221,7 +227,9 @@ class LottoSyncWorker(QThread):
         historical_missing_count = len(plan["historical_missing"])
 
         if not targets:
-            logger.info("DB is up to date (latest: %s, mode=%s)", current_draw, self.mode)
+            logger.info(
+                "DB is up to date (latest: %s, mode=%s)", current_draw, self.mode
+            )
             self.finished.emit(
                 self._build_summary(
                     targets=[],
@@ -266,14 +274,14 @@ class LottoSyncWorker(QThread):
             recent_missing_count=recent_missing_count,
             historical_missing_count=historical_missing_count,
         )
-        summary['dbApplied'] = True
-        summary['appliedCounts'] = {
-            'inserted': len(applied_draws),
-            'updated': 0,
-            'unchanged': 0,
-            'invalid': 0,
+        summary["dbApplied"] = True
+        summary["appliedCounts"] = {
+            "inserted": len(applied_draws),
+            "updated": 0,
+            "unchanged": 0,
+            "invalid": 0,
         }
-        summary['insertedDraws'] = list(applied_draws)
+        summary["insertedDraws"] = list(applied_draws)
         self.finished.emit(summary)
 
 

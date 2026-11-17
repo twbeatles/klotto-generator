@@ -11,7 +11,7 @@ class FavoritesManager:
     def __init__(self, store: AppStateStore | None = None):
         self.store = store or get_shared_store()
 
-    def add(self, numbers: list[int], memo: str = '', save: bool = True) -> bool:
+    def add(self, numbers: list[int], memo: str = "", save: bool = True) -> bool:
         added = self.store.add_favorite(numbers, memo, save=False)
         if added and save:
             self.store.save()
@@ -27,4 +27,4 @@ class FavoritesManager:
         self.store.clear_favorites()
 
     def get_all(self) -> list[dict[str, Any]]:
-        return list(self.store.state['favorites'])
+        return list(self.store.state["favorites"])

@@ -16,28 +16,40 @@ from klotto.data.pension720 import (  # noqa: E402 -- sys.path bootstrap above i
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='Fetch or validate Pension720+ official statistics.')
-    parser.add_argument('--out', default='data/pension720_stats.json', help='Output JSON path.')
-    parser.add_argument('--check', action='store_true', help='Validate the existing output without writing.')
+    parser = argparse.ArgumentParser(
+        description="Fetch or validate Pension720+ official statistics."
+    )
+    parser.add_argument(
+        "--out", default="data/pension720_stats.json", help="Output JSON path."
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate the existing output without writing.",
+    )
     args = parser.parse_args()
 
     output_path = Path(args.out)
-    rows = load_pension720_static_data(output_path) if args.check else fetch_pension720_official_stats()
+    rows = (
+        load_pension720_static_data(output_path)
+        if args.check
+        else fetch_pension720_official_stats()
+    )
     if not rows:
-        raise SystemExit('pension720_stats.json must contain at least one draw row')
+        raise SystemExit("pension720_stats.json must contain at least one draw row")
 
     latest = rows[0]
     print(
         json.dumps(
             {
-                'ok': True,
-                'outputPath': str(output_path),
-                'count': len(rows),
-                'latestDrawNo': latest['draw_no'],
-                'latestDate': latest['date'],
-                'latestNumber': f"{latest['group']}조 {latest['number']}",
-                'latestBonus': latest['bonus_number'],
-                'checkedOnly': args.check,
+                "ok": True,
+                "outputPath": str(output_path),
+                "count": len(rows),
+                "latestDrawNo": latest["draw_no"],
+                "latestDate": latest["date"],
+                "latestNumber": f"{latest['group']}조 {latest['number']}",
+                "latestBonus": latest["bonus_number"],
+                "checkedOnly": args.check,
             },
             ensure_ascii=False,
             indent=2,
@@ -46,9 +58,11 @@ def main() -> int:
 
     if not args.check:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        output_path.write_text(
+            json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

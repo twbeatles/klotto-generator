@@ -6,5 +6,5 @@ sys.path.insert(0, os.getcwd())
 
 from klotto.main import main
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

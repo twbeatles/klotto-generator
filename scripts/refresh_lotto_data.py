@@ -1,4 +1,5 @@
 """DB + 엑셀 원클릭 갱신 오케스트레이터 (update_lotto.bat에서 호출)."""
+
 from __future__ import annotations
 
 import sys

@@ -38,7 +38,9 @@ class LottoApiWorker(QThread):
                     return
 
                 if not raw_data.strip().startswith("{"):
-                    logger.error("Response is not JSON. First 200 chars: %s", raw_data[:200])
+                    logger.error(
+                        "Response is not JSON. First 200 chars: %s", raw_data[:200]
+                    )
                     self.error.emit(f"{draw_no}회차: 서버 응답 오류")
                     continue
 

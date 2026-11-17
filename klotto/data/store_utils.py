@@ -12,7 +12,7 @@ LOCK_STALE_S = 30.0
 
 
 def _lock_path_for(path: Path) -> Path:
-    return path.with_name(f'{path.stem}.lock')
+    return path.with_name(f"{path.stem}.lock")
 
 
 def _try_acquire_lock(lock_path: Path) -> bool:
@@ -21,10 +21,10 @@ def _try_acquire_lock(lock_path: Path) -> bool:
     except FileExistsError:
         return False
     except OSError as exc:
-        logger.error('Failed to create lock file %s: %s', lock_path, exc)
+        logger.error("Failed to create lock file %s: %s", lock_path, exc)
         return False
     try:
-        os.write(fd, str(os.getpid()).encode('utf-8'))
+        os.write(fd, str(os.getpid()).encode("utf-8"))
     except OSError:
         pass
     finally:
@@ -54,7 +54,7 @@ def acquire_file_lock(path: Path, *, timeout_s: float = LOCK_TIMEOUT_S) -> bool:
                 pass
             continue
         if time.time() >= deadline:
-            logger.error('Timed out waiting for lock file %s', lock_path)
+            logger.error("Timed out waiting for lock file %s", lock_path)
             return False
         time.sleep(0.05)
 
@@ -94,7 +94,8 @@ def save_json_atomic(path: Path | None, payload: Any, label: str) -> bool:
             logger.error("Failed to save %s: could not acquire file lock", label)
             return False
         fd, temp_name = tempfile.mkstemp(
-            prefix=f"{path.stem}-", suffix=".tmp", dir=str(path.parent))
+            prefix=f"{path.stem}-", suffix=".tmp", dir=str(path.parent)
+        )
         os.close(fd)
         temp_file = Path(temp_name)
         with open(temp_file, "w", encoding="utf-8") as file:
@@ -115,4 +116,9 @@ def save_json_atomic(path: Path | None, payload: Any, label: str) -> bool:
             release_file_lock(path)
 
 
-__all__ = ["load_json_data", "save_json_atomic", "acquire_file_lock", "release_file_lock"]
+__all__ = [
+    "load_json_data",
+    "save_json_atomic",
+    "acquire_file_lock",
+    "release_file_lock",
+]

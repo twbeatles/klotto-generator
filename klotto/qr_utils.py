@@ -9,15 +9,16 @@ def parse_lotto_qr_url(url: str) -> dict:
     Raises ValueError if invalid
     """
     from urllib.parse import parse_qs, urlparse
+
     parsed = urlparse(url)
     params = parse_qs(parsed.query)
-    v_param = params.get('v', [''])[0]
+    v_param = params.get("v", [""])[0]
 
     if not v_param:
         raise ValueError("Invalid QR format")
 
     # Split draw number and games
-    parts = v_param.split('m')
+    parts = v_param.split("m")
     if len(parts) < 2:
         raise ValueError("Invalid format (missing 'm')")
 
@@ -30,20 +31,20 @@ def parse_lotto_qr_url(url: str) -> dict:
     games_str = parts[1]
 
     # Split games ('n' separator)
-    game_strs = games_str.split('n')
+    game_strs = games_str.split("n")
 
     parsed_sets = []
     skipped = 0
     for g in game_strs:
         # Each game string should be 12 digits
-        clean_g = ''.join(filter(str.isdigit, g))
+        clean_g = "".join(filter(str.isdigit, g))
         if len(clean_g) < 12:
             skipped += 1
             continue
 
         nums = []
         for i in range(0, 12, 2):
-            num = int(clean_g[i:i+2])
+            num = int(clean_g[i : i + 2])
             nums.append(num)
         normalized = normalize_numbers(nums)
         if normalized:
@@ -55,7 +56,7 @@ def parse_lotto_qr_url(url: str) -> dict:
         raise ValueError("No valid numbers found")
 
     return {
-        'draw_no': draw_no,
-        'sets': parsed_sets,
-        'skipped': skipped,
+        "draw_no": draw_no,
+        "sets": parsed_sets,
+        "skipped": skipped,
     }

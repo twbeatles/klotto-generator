@@ -38,4 +38,4 @@ def get_shared_store() -> AppStateStore:
     return _shared_store
 
 
-__all__ = ['AppStateStore', 'get_shared_store']
+__all__ = ["AppStateStore", "get_shared_store"]

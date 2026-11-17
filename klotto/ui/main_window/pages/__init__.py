@@ -9,11 +9,11 @@ from .settings import SettingsPage
 from .stats import StatsPage
 
 __all__ = [
-    'BacktestPage',
-    'CheckPage',
-    'DataPage',
-    'NumberGenerationPage',
-    'Pension720Page',
-    'SettingsPage',
-    'StatsPage',
+    "BacktestPage",
+    "CheckPage",
+    "DataPage",
+    "NumberGenerationPage",
+    "Pension720Page",
+    "SettingsPage",
+    "StatsPage",
 ]

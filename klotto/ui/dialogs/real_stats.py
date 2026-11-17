@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
@@ -48,7 +47,9 @@ class RealStatsDialog(QDialog):
 
         header_layout = QHBoxLayout()
         header_label = QLabel("당첨 번호 통계")
-        header_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {theme['text_primary']};")
+        header_label.setStyleSheet(
+            f"font-size: 18px; font-weight: bold; color: {theme['text_primary']};"
+        )
         header_layout.addWidget(header_label)
         header_layout.addStretch()
 
@@ -58,7 +59,7 @@ class RealStatsDialog(QDialog):
         self.sync_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -66,14 +67,16 @@ class RealStatsDialog(QDialog):
                 font-size: 12px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['accent_hover']}; }}
+            QPushButton:hover {{ background-color: {theme["accent_hover"]}; }}
         """
         )
         header_layout.addWidget(self.sync_btn)
         self.main_layout.addLayout(header_layout)
 
         self.progress_label = QLabel("")
-        self.progress_label.setStyleSheet(f"color: {theme['accent']}; font-weight: bold;")
+        self.progress_label.setStyleSheet(
+            f"color: {theme['accent']}; font-weight: bold;"
+        )
         self.progress_label.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.progress_label.setVisible(False)
         self.main_layout.addWidget(self.progress_label)
@@ -116,13 +119,17 @@ class RealStatsDialog(QDialog):
                 "다시 열면 통계가 표시됩니다."
             )
             no_data_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            no_data_label.setStyleSheet(f"color: {theme['text_muted']}; font-size: 15px;")
+            no_data_label.setStyleSheet(
+                f"color: {theme['text_muted']}; font-size: 15px;"
+            )
             self.content_layout.addWidget(no_data_label)
             self.content_layout.addStretch()
             return
 
         summary_label = QLabel(f"총 {analysis['total_draws']}개 회차 분석 결과")
-        summary_label.setStyleSheet(f"font-size: 16px; font-weight: bold; color: {theme['accent']};")
+        summary_label.setStyleSheet(
+            f"font-size: 16px; font-weight: bold; color: {theme['accent']};"
+        )
         self.content_layout.addWidget(summary_label)
 
         hot_group = QGroupBox("자주 나온 번호 TOP 10")
@@ -157,7 +164,9 @@ class RealStatsDialog(QDialog):
 
                 range_label = QLabel(f"{range_name}:")
                 range_label.setFixedWidth(60)
-                range_label.setStyleSheet(f"font-weight: bold; color: {theme['text_primary']};")
+                range_label.setStyleSheet(
+                    f"font-weight: bold; color: {theme['text_primary']};"
+                )
 
                 bar = QLabel("█" * int(pct * 2))
                 bar.setStyleSheet(f"color: {theme['accent']};")
@@ -180,7 +189,9 @@ class RealStatsDialog(QDialog):
                 row = QHBoxLayout()
                 draw_label = QLabel(f"#{data['draw_no']}회")
                 draw_label.setFixedWidth(70)
-                draw_label.setStyleSheet(f"font-weight: bold; color: {theme['accent']};")
+                draw_label.setStyleSheet(
+                    f"font-weight: bold; color: {theme['accent']};"
+                )
                 row.addWidget(draw_label)
 
                 for number in data["numbers"]:
@@ -202,22 +213,22 @@ class RealStatsDialog(QDialog):
         self.setStyleSheet(
             f"""
             QDialog {{
-                background-color: {theme['bg_primary']};
+                background-color: {theme["bg_primary"]};
             }}
             QGroupBox {{
                 font-weight: bold;
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 8px;
                 margin-top: 10px;
                 padding-top: 10px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
             QGroupBox::title {{
                 subcontrol-origin: margin;
                 padding: 0 8px;
             }}
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 8px;
@@ -225,7 +236,7 @@ class RealStatsDialog(QDialog):
                 padding: 10px;
             }}
             QPushButton:hover {{
-                background-color: {theme['accent_hover']};
+                background-color: {theme["accent_hover"]};
             }}
         """
         )
@@ -246,7 +257,10 @@ class RealStatsDialog(QDialog):
         self.network_manager.fetch_draws(draws)
 
     def _set_summary_status(self):
-        parts = [f"새로 가져옴 {self._sync_saved_count}개", f"이미 최신 {self._sync_latest_count}개"]
+        parts = [
+            f"새로 가져옴 {self._sync_saved_count}개",
+            f"이미 최신 {self._sync_latest_count}개",
+        ]
         if self._sync_failed_messages:
             failed_preview = ", ".join(self._sync_failed_messages[:3])
             if len(self._sync_failed_messages) > 3:
@@ -285,7 +299,9 @@ class RealStatsDialog(QDialog):
                 self.progress_label.setText(f"{normalized['draw_no']}회 저장했어요")
             elif status == "unchanged":
                 self._sync_latest_count += 1
-                self.progress_label.setText(f"{normalized['draw_no']}회는 이미 최신이에요.")
+                self.progress_label.setText(
+                    f"{normalized['draw_no']}회는 이미 최신이에요."
+                )
             else:
                 self._sync_failed_messages.append(f"{normalized['draw_no']}회차")
                 self.progress_label.setText(f"{normalized['draw_no']}회 저장 실패")

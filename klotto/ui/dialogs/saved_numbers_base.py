@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog, QListWidget, QMessageBox
 
@@ -41,7 +40,9 @@ class SavedNumbersBaseDialog(QDialog):
 
         nums_str = " ".join(f"{number:02d}" for number in numbers)
         clipboard.setText(nums_str)
-        QMessageBox.information(self, "복사 완료", success_message.format(numbers=nums_str))
+        QMessageBox.information(
+            self, "복사 완료", success_message.format(numbers=nums_str)
+        )
 
     def _show_selected_qr(self):
         numbers = self._get_selected_numbers()
@@ -59,11 +60,11 @@ class SavedNumbersBaseDialog(QDialog):
         self.setStyleSheet(
             f"""
             QDialog {{
-                background-color: {theme['bg_primary']};
+                background-color: {theme["bg_primary"]};
             }}
             QListWidget {{
-                background-color: {theme['bg_secondary']};
-                border: 1px solid {theme['border']};
+                background-color: {theme["bg_secondary"]};
+                border: 1px solid {theme["border"]};
                 border-radius: 8px;
                 padding: 5px;
             }}
@@ -71,17 +72,17 @@ class SavedNumbersBaseDialog(QDialog):
                 padding: 12px;
                 border-radius: 6px;
                 font-size: 14px;
-                color: {theme['text_primary']};
+                color: {theme["text_primary"]};
             }}
             QListWidget::item:alternate {{
-                background-color: {theme['result_row_alt']};
+                background-color: {theme["result_row_alt"]};
             }}
             QListWidget::item:selected {{
-                background-color: {theme['accent_light']};
-                color: {theme['accent']};
+                background-color: {theme["accent_light"]};
+                color: {theme["accent"]};
             }}
             QListWidget::item:hover {{
-                background-color: {theme['bg_hover']};
+                background-color: {theme["bg_hover"]};
             }}
         """
         )

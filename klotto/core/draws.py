@@ -47,7 +47,11 @@ def split_missing_draws(
     allowed = {int(draw_no) for draw_no in allowed_missing if int(draw_no) > 0}
     current = max(normalized_latest, int(current_draw or normalized_latest))
     recent_start = max(1, current - max(0, int(recent_window or 0)))
-    missing_all = [draw_no for draw_no in range(1, normalized_latest + 1) if draw_no not in existing and draw_no not in allowed]
+    missing_all = [
+        draw_no
+        for draw_no in range(1, normalized_latest + 1)
+        if draw_no not in existing and draw_no not in allowed
+    ]
     recent_missing = [draw_no for draw_no in missing_all if draw_no >= recent_start]
     historical_missing = [draw_no for draw_no in missing_all if draw_no < recent_start]
     return {
@@ -102,7 +106,12 @@ def normalize_legacy_draw_payload(payload: Mapping[str, Any]) -> dict[str, Any] 
         safe_int(payload.get("drwtNo6")),
     ]
     bonus = safe_int(payload.get("bnusNo"))
-    if draw_no <= 0 or any(number < 1 or number > 45 for number in numbers) or bonus < 1 or bonus > 45:
+    if (
+        draw_no <= 0
+        or any(number < 1 or number > 45 for number in numbers)
+        or bonus < 1
+        or bonus > 45
+    ):
         return None
 
     date_value = payload.get("drwNoDate")

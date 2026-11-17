@@ -40,7 +40,9 @@ class GenerationControlsPanel(QGroupBox):
 
         self.consecutive_chk = QCheckBox("연속 번호 제한 (최대 2쌍)")
         self.consecutive_chk.setChecked(True)
-        self.consecutive_chk.setToolTip("연속된 번호(예: 1, 2)가 너무 많이 나오지 않도록 제한합니다.")
+        self.consecutive_chk.setToolTip(
+            "연속된 번호(예: 1, 2)가 너무 많이 나오지 않도록 제한합니다."
+        )
         row1_layout.addWidget(self.consecutive_chk)
         row1_layout.addStretch()
         layout.addLayout(row1_layout)
@@ -77,12 +79,16 @@ class GenerationControlsPanel(QGroupBox):
         fixed_label = QLabel("고정수:")
         self.fixed_nums_input = QLineEdit()
         self.fixed_nums_input.setPlaceholderText("예: 1, 3, 5-8")
-        self.fixed_nums_input.setToolTip("쉼표로 구분하고 범위는 1-10 형식으로 입력하세요.")
+        self.fixed_nums_input.setToolTip(
+            "쉼표로 구분하고 범위는 1-10 형식으로 입력하세요."
+        )
 
         exclude_label = QLabel("제외수:")
         self.exclude_nums_input = QLineEdit()
         self.exclude_nums_input.setPlaceholderText("예: 7-10, 22")
-        self.exclude_nums_input.setToolTip("쉼표로 구분하고 범위는 1-10 형식으로 입력하세요.")
+        self.exclude_nums_input.setToolTip(
+            "쉼표로 구분하고 범위는 1-10 형식으로 입력하세요."
+        )
 
         row3_layout.addWidget(fixed_label, 0, 0)
         row3_layout.addWidget(self.fixed_nums_input, 0, 1)

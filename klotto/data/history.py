@@ -29,11 +29,11 @@ class HistoryManager:
     def get_all(self) -> list[dict[str, Any]]:
         return [
             {
-                'numbers': list(entry.get('numbers', [])),
-                'date': entry.get('date', ''),
-                'created_at': entry.get('date', ''),
+                "numbers": list(entry.get("numbers", [])),
+                "date": entry.get("date", ""),
+                "created_at": entry.get("date", ""),
             }
-            for entry in self.store.state['history']
+            for entry in self.store.state["history"]
         ]
 
     def get_recent(self, count: int = 50) -> list[dict[str, Any]]:
@@ -48,12 +48,14 @@ class HistoryManager:
             return {}
         number_counts = {i: 0 for i in range(1, 46)}
         for entry in history:
-            for number in entry.get('numbers', []):
+            for number in entry.get("numbers", []):
                 number_counts[int(number)] += 1
-        sorted_by_count = sorted(number_counts.items(), key=lambda item: item[1], reverse=True)
+        sorted_by_count = sorted(
+            number_counts.items(), key=lambda item: item[1], reverse=True
+        )
         return {
-            'total_sets': len(history),
-            'number_counts': number_counts,
-            'most_common': sorted_by_count[:10],
-            'least_common': sorted_by_count[-10:],
+            "total_sets": len(history),
+            "number_counts": number_counts,
+            "most_common": sorted_by_count[:10],
+            "least_common": sorted_by_count[-10:],
         }

@@ -39,17 +39,23 @@ class GenerationService:
         "candidate_exhausted",
     )
 
-    def __init__(self, history_manager: HistoryManager, smart_generator: SmartNumberGenerator):
+    def __init__(
+        self, history_manager: HistoryManager, smart_generator: SmartNumberGenerator
+    ):
         self.history_manager = history_manager
         self.smart_generator = smart_generator
 
     def generate_batch(self, request: GenerationRequest) -> GenerationResult:
-        validation_error = validate_generation_constraints(request.fixed_nums, request.exclude_nums)
+        validation_error = validate_generation_constraints(
+            request.fixed_nums, request.exclude_nums
+        )
         if validation_error:
             raise ValueError(validation_error)
 
         if request.use_smart and request.balance_mode:
-            balance_error = validate_balance_constraints(request.fixed_nums, request.exclude_nums)
+            balance_error = validate_balance_constraints(
+                request.fixed_nums, request.exclude_nums
+            )
             if balance_error:
                 raise ValueError(balance_error)
 
@@ -73,14 +79,21 @@ class GenerationService:
                             balance_mode=request.balance_mode,
                         )
                     except GenerationFailure as exc:
-                        failure_reasons[exc.reason] = failure_reasons.get(exc.reason, 0) + 1
+                        failure_reasons[exc.reason] = (
+                            failure_reasons.get(exc.reason, 0) + 1
+                        )
                         if exc.reason == "balance_constraints":
                             break
                         continue
                 else:
-                    available = set(range(1, 46)) - request.fixed_nums - request.exclude_nums
+                    available = (
+                        set(range(1, 46)) - request.fixed_nums - request.exclude_nums
+                    )
                     remaining = 6 - len(request.fixed_nums)
-                    numbers = sorted(list(request.fixed_nums) + random.sample(list(available), remaining))
+                    numbers = sorted(
+                        list(request.fixed_nums)
+                        + random.sample(list(available), remaining)
+                    )
 
                 if request.limit_consecutive and count_consecutive_pairs(numbers) > 2:
                     failure_reasons["consecutive_limit"] += 1
@@ -88,7 +101,11 @@ class GenerationService:
 
                 key = tuple(numbers)
                 if key in existing_keys or key in generated_keys:
-                    reason = "duplicate_history" if key in existing_keys else "duplicate_batch"
+                    reason = (
+                        "duplicate_history"
+                        if key in existing_keys
+                        else "duplicate_batch"
+                    )
                     failure_reasons[reason] += 1
                     continue
 

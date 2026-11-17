@@ -58,10 +58,14 @@ def parse_number_expression(text: str, field_name: str = "번호") -> set[int]:
                 start = int(parts[0].strip())
                 end = int(parts[1].strip())
             except ValueError as exc:
-                raise ValueError(f"{field_name}에 숫자가 아닌 값이 있습니다: '{item}'") from exc
+                raise ValueError(
+                    f"{field_name}에 숫자가 아닌 값이 있습니다: '{item}'"
+                ) from exc
 
             if start > end:
-                raise ValueError(f"{field_name} 범위는 시작값이 끝값보다 클 수 없습니다: '{item}'")
+                raise ValueError(
+                    f"{field_name} 범위는 시작값이 끝값보다 클 수 없습니다: '{item}'"
+                )
             if start < 1 or end > 45:
                 raise ValueError(f"{field_name}는 1~45 범위만 허용됩니다: '{item}'")
             parsed.update(range(start, end + 1))
@@ -70,7 +74,9 @@ def parse_number_expression(text: str, field_name: str = "번호") -> set[int]:
         try:
             number = int(item)
         except ValueError as exc:
-            raise ValueError(f"{field_name}에 숫자가 아닌 값이 있습니다: '{item}'") from exc
+            raise ValueError(
+                f"{field_name}에 숫자가 아닌 값이 있습니다: '{item}'"
+            ) from exc
 
         if number < 1 or number > 45:
             raise ValueError(f"{field_name}는 1~45 범위만 허용됩니다: '{item}'")
@@ -99,7 +105,9 @@ def validate_generation_constraints(
     available = set(range(1, 46)) - fixed_set - exclude_set
     required = 6 - len(fixed_set)
     if len(available) < required:
-        return "지금 조건으로는 6개 번호를 만들 수 없습니다. 빼고 싶은 번호를 줄여보세요."
+        return (
+            "지금 조건으로는 6개 번호를 만들 수 없습니다. 빼고 싶은 번호를 줄여보세요."
+        )
 
     return None
 
@@ -134,7 +142,11 @@ def validate_balance_constraints(
 
 
 def count_consecutive_pairs(numbers: Sequence[int]) -> int:
-    return sum(1 for index in range(len(numbers) - 1) if numbers[index + 1] == numbers[index] + 1)
+    return sum(
+        1
+        for index in range(len(numbers) - 1)
+        if numbers[index + 1] == numbers[index] + 1
+    )
 
 
 def calculate_rank(match_count: int, bonus_matched: bool) -> int | None:

@@ -78,7 +78,9 @@ class ExportImportDialog(QDialog):
         import_group = QGroupBox("불러오기")
         import_layout = QVBoxLayout(import_group)
 
-        import_desc = QLabel("예전에 저장한 파일에서 목록을 가져옵니다.\n기존 목록에 합쳐집니다.")
+        import_desc = QLabel(
+            "예전에 저장한 파일에서 목록을 가져옵니다.\n기존 목록에 합쳐집니다."
+        )
         import_desc.setStyleSheet(f"color: {theme['text_muted']}; font-size: 12px;")
         import_layout.addWidget(import_desc)
 
@@ -130,7 +132,9 @@ class ExportImportDialog(QDialog):
             ext = "json"
             filter_str = "JSON 파일 (*.json)"
 
-        filepath, _ = QFileDialog.getSaveFileName(self, "내보내기", f"{default_name}.{ext}", filter_str)
+        filepath, _ = QFileDialog.getSaveFileName(
+            self, "내보내기", f"{default_name}.{ext}", filter_str
+        )
         if not filepath:
             return
 
@@ -140,12 +144,16 @@ class ExportImportDialog(QDialog):
             success = DataExporter.export_to_json(data, filepath)
 
         if success:
-            QMessageBox.information(self, "완료", f"{len(data)}개를 파일로 저장했어요.\n{filepath}")
+            QMessageBox.information(
+                self, "완료", f"{len(data)}개를 파일로 저장했어요.\n{filepath}"
+            )
         else:
             QMessageBox.warning(self, "오류", "파일 저장에 실패했습니다.")
 
     def _import_data(self):
-        filepath, _ = QFileDialog.getOpenFileName(self, "가져오기", "", "JSON 파일 (*.json)")
+        filepath, _ = QFileDialog.getOpenFileName(
+            self, "가져오기", "", "JSON 파일 (*.json)"
+        )
         if not filepath:
             return
 
@@ -154,7 +162,9 @@ class ExportImportDialog(QDialog):
             QMessageBox.warning(self, "오류", "파일을 읽는데 실패했습니다.")
             return
         if not isinstance(data, list):
-            QMessageBox.warning(self, "오류", "이 파일은 불러올 수 있는 형식이 아닙니다.")
+            QMessageBox.warning(
+                self, "오류", "이 파일은 불러올 수 있는 형식이 아닙니다."
+            )
             return
 
         target_idx = self.import_combo.currentIndex()
@@ -225,29 +235,33 @@ class ExportImportDialog(QDialog):
                 )
                 return
 
-        QMessageBox.information(self, "완료", f"{imported_count}개 항목이 가져와졌습니다.\n(중복 항목은 제외됨)")
+        QMessageBox.information(
+            self,
+            "완료",
+            f"{imported_count}개 항목이 가져와졌습니다.\n(중복 항목은 제외됨)",
+        )
 
     def _apply_theme(self):
         theme = ThemeManager.get_theme()
         self.setStyleSheet(
             f"""
             QDialog {{
-                background-color: {theme['bg_primary']};
+                background-color: {theme["bg_primary"]};
             }}
             QGroupBox {{
                 font-weight: bold;
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 8px;
                 margin-top: 10px;
                 padding-top: 10px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
             QGroupBox::title {{
                 subcontrol-origin: margin;
                 padding: 0 8px;
             }}
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 8px;
@@ -255,13 +269,13 @@ class ExportImportDialog(QDialog):
                 padding: 10px;
             }}
             QPushButton:hover {{
-                background-color: {theme['accent_hover']};
+                background-color: {theme["accent_hover"]};
             }}
             QComboBox {{
                 padding: 8px;
-                border: 1px solid {theme['border']};
+                border: 1px solid {theme["border"]};
                 border-radius: 6px;
-                background-color: {theme['bg_secondary']};
+                background-color: {theme["bg_secondary"]};
             }}
         """
         )

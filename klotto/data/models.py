@@ -3,11 +3,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
-StrategyScope = Literal['generator', 'ai', 'backtest']
-DataHealthAvailability = Literal['full', 'partial', 'none']
-TicketSource = Literal['generator', 'ai', 'import']
-Pension720TicketSource = Literal['recommendation', 'campaign', 'import']
-PayoutMode = Literal['hybrid_dynamic_first', 'fast_fixed']
+StrategyScope = Literal["generator", "ai", "backtest"]
+DataHealthAvailability = Literal["full", "partial", "none"]
+TicketSource = Literal["generator", "ai", "import"]
+Pension720TicketSource = Literal["recommendation", "campaign", "import"]
+PayoutMode = Literal["hybrid_dynamic_first", "fast_fixed"]
 
 
 @dataclass(slots=True)
@@ -17,7 +17,7 @@ class StrategyParams:
     wheelPoolSize: int | None = None
     wheelGuarantee: int | None = None
     seed: int | None = None
-    payoutMode: PayoutMode = 'hybrid_dynamic_first'
+    payoutMode: PayoutMode = "hybrid_dynamic_first"
 
 
 @dataclass(slots=True)
@@ -33,16 +33,16 @@ class StrategyFilters:
 @dataclass(slots=True)
 class StrategyRequest:
     strategy_id: str
-    evidence_tier: str = 'A'
+    evidence_tier: str = "A"
     params: StrategyParams = field(default_factory=StrategyParams)
     filters: StrategyFilters = field(default_factory=StrategyFilters)
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'strategyId': self.strategy_id,
-            'evidenceTier': self.evidence_tier,
-            'params': asdict(self.params),
-            'filters': asdict(self.filters),
+            "strategyId": self.strategy_id,
+            "evidenceTier": self.evidence_tier,
+            "params": asdict(self.params),
+            "filters": asdict(self.filters),
         }
 
 
@@ -54,9 +54,9 @@ class TicketCheck:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'drawNo': self.draw_no,
-            'rank': self.rank,
-            'checkedAt': self.checked_at,
+            "drawNo": self.draw_no,
+            "rank": self.rank,
+            "checkedAt": self.checked_at,
         }
 
 
@@ -65,26 +65,26 @@ class TicketEntry:
     id: str
     numbers: list[int]
     target_draw_no: int
-    source: TicketSource = 'import'
-    campaign_id: str = ''
+    source: TicketSource = "import"
+    campaign_id: str = ""
     strategy_request: dict[str, Any] | None = None
-    memo: str = ''
-    created_at: str = ''
+    memo: str = ""
+    created_at: str = ""
     checked: TicketCheck | None = None
     quantity: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'id': self.id,
-            'numbers': list(self.numbers),
-            'targetDrawNo': self.target_draw_no,
-            'source': self.source,
-            'campaignId': self.campaign_id,
-            'strategyRequest': self.strategy_request,
-            'memo': self.memo,
-            'createdAt': self.created_at,
-            'checked': self.checked.to_dict() if self.checked else None,
-            'quantity': self.quantity,
+            "id": self.id,
+            "numbers": list(self.numbers),
+            "targetDrawNo": self.target_draw_no,
+            "source": self.source,
+            "campaignId": self.campaign_id,
+            "strategyRequest": self.strategy_request,
+            "memo": self.memo,
+            "createdAt": self.created_at,
+            "checked": self.checked.to_dict() if self.checked else None,
+            "quantity": self.quantity,
         }
 
 
@@ -96,19 +96,19 @@ class CampaignEntry:
     weeks: int
     sets_per_week: int
     strategy_request: dict[str, Any] | None = None
-    created_at: str = ''
-    memo: str = ''
+    created_at: str = ""
+    memo: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'id': self.id,
-            'name': self.name,
-            'startDrawNo': self.start_draw_no,
-            'weeks': self.weeks,
-            'setsPerWeek': self.sets_per_week,
-            'strategyRequest': self.strategy_request,
-            'createdAt': self.created_at,
-            'memo': self.memo,
+            "id": self.id,
+            "name": self.name,
+            "startDrawNo": self.start_draw_no,
+            "weeks": self.weeks,
+            "setsPerWeek": self.sets_per_week,
+            "strategyRequest": self.strategy_request,
+            "createdAt": self.created_at,
+            "memo": self.memo,
         }
 
 
@@ -118,27 +118,27 @@ class Pension720TicketEntry:
     group: int
     number: str
     digits: list[int] = field(default_factory=list)
-    source: Pension720TicketSource = 'import'
+    source: Pension720TicketSource = "import"
     target_draw_no: int | None = None
-    campaign_id: str = ''
+    campaign_id: str = ""
     strategy_request: dict[str, Any] | None = None
     score: float = 0.0
-    memo: str = ''
-    created_at: str = ''
+    memo: str = ""
+    created_at: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'id': self.id,
-            'group': self.group,
-            'number': self.number,
-            'digits': list(self.digits),
-            'source': self.source,
-            'targetDrawNo': self.target_draw_no,
-            'campaignId': self.campaign_id,
-            'strategyRequest': self.strategy_request,
-            'score': self.score,
-            'memo': self.memo,
-            'createdAt': self.created_at,
+            "id": self.id,
+            "group": self.group,
+            "number": self.number,
+            "digits": list(self.digits),
+            "source": self.source,
+            "targetDrawNo": self.target_draw_no,
+            "campaignId": self.campaign_id,
+            "strategyRequest": self.strategy_request,
+            "score": self.score,
+            "memo": self.memo,
+            "createdAt": self.created_at,
         }
 
 
@@ -150,19 +150,19 @@ class Pension720CampaignEntry:
     weeks: int
     sets_per_draw: int
     strategy_request: dict[str, Any] | None = None
-    created_at: str = ''
-    memo: str = ''
+    created_at: str = ""
+    memo: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'id': self.id,
-            'name': self.name,
-            'startDrawNo': self.start_draw_no,
-            'weeks': self.weeks,
-            'setsPerDraw': self.sets_per_draw,
-            'strategyRequest': self.strategy_request,
-            'createdAt': self.created_at,
-            'memo': self.memo,
+            "id": self.id,
+            "name": self.name,
+            "startDrawNo": self.start_draw_no,
+            "weeks": self.weeks,
+            "setsPerDraw": self.sets_per_draw,
+            "strategyRequest": self.strategy_request,
+            "createdAt": self.created_at,
+            "memo": self.memo,
         }
 
 
@@ -184,59 +184,59 @@ class BacktestComparison:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'strategyId': self.strategy_id,
-            'payoutMode': self.payout_mode,
-            'draws': self.draws,
-            'tickets': self.tickets,
-            'requestedTickets': self.requested_tickets,
-            'generatedTickets': self.generated_tickets,
-            'cost': self.cost,
-            'totalPrize': self.total_prize,
-            'counts': dict(self.counts),
-            'winCount': self.win_count,
-            'roi': self.roi,
-            'hitRate': self.hit_rate,
-            'fillRate': self.fill_rate,
+            "strategyId": self.strategy_id,
+            "payoutMode": self.payout_mode,
+            "draws": self.draws,
+            "tickets": self.tickets,
+            "requestedTickets": self.requested_tickets,
+            "generatedTickets": self.generated_tickets,
+            "cost": self.cost,
+            "totalPrize": self.total_prize,
+            "counts": dict(self.counts),
+            "winCount": self.win_count,
+            "roi": self.roi,
+            "hitRate": self.hit_rate,
+            "fillRate": self.fill_rate,
         }
 
 
 @dataclass(slots=True)
 class SyncMeta:
-    mode: str = 'automatic_fallback'
-    current_source: str = '기본 자동 동기화'
-    last_success_at: str = ''
+    mode: str = "automatic_fallback"
+    current_source: str = "기본 자동 동기화"
+    last_success_at: str = ""
     last_success_draw_no: int = 0
-    last_failure_at: str = ''
-    last_failure_message: str = ''
-    last_warning_at: str = ''
-    last_warning_message: str = ''
+    last_failure_at: str = ""
+    last_failure_message: str = ""
+    last_warning_at: str = ""
+    last_warning_message: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'mode': self.mode,
-            'currentSource': self.current_source,
-            'lastSuccessAt': self.last_success_at,
-            'lastSuccessDrawNo': self.last_success_draw_no,
-            'lastFailureAt': self.last_failure_at,
-            'lastFailureMessage': self.last_failure_message,
-            'lastWarningAt': self.last_warning_at,
-            'lastWarningMessage': self.last_warning_message,
+            "mode": self.mode,
+            "currentSource": self.current_source,
+            "lastSuccessAt": self.last_success_at,
+            "lastSuccessDrawNo": self.last_success_draw_no,
+            "lastFailureAt": self.last_failure_at,
+            "lastFailureMessage": self.last_failure_message,
+            "lastWarningAt": self.last_warning_at,
+            "lastWarningMessage": self.last_warning_message,
         }
 
 
 @dataclass(slots=True)
 class DataHealth:
-    availability: DataHealthAvailability = 'none'
-    source: str = 'none'
+    availability: DataHealthAvailability = "none"
+    source: str = "none"
     latest_draw_no: int = 0
-    message: str = ''
+    message: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'availability': self.availability,
-            'source': self.source,
-            'latestDrawNo': self.latest_draw_no,
-            'message': self.message,
+            "availability": self.availability,
+            "source": self.source,
+            "latestDrawNo": self.latest_draw_no,
+            "message": self.message,
         }
 
 
@@ -248,9 +248,9 @@ class AlertPrefs:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'enableInApp': self.enable_in_app,
-            'enableSystemNotification': self.enable_system_notification,
-            'notifyOnNewResult': self.notify_on_new_result,
+            "enableInApp": self.enable_in_app,
+            "enableSystemNotification": self.enable_system_notification,
+            "notifyOnNewResult": self.notify_on_new_result,
         }
 
 
@@ -267,43 +267,43 @@ class AppState:
     alert_prefs: dict[str, Any] = field(default_factory=dict)
     sync_meta: dict[str, Any] = field(default_factory=dict)
     data_health: dict[str, Any] = field(default_factory=dict)
-    theme: str = 'light'
+    theme: str = "light"
     window_geometry: str | None = None
-    proxy_url: str = ''
+    proxy_url: str = ""
     generator_options: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            'favorites': list(self.favorites),
-            'history': list(self.history),
-            'ticketBook': list(self.ticket_book),
-            'campaigns': list(self.campaigns),
-            'pension720Tickets': list(self.pension720_tickets),
-            'pension720Campaigns': list(self.pension720_campaigns),
-            'strategyPrefs': dict(self.strategy_prefs),
-            'strategyPresets': list(self.strategy_presets),
-            'alertPrefs': dict(self.alert_prefs),
-            'syncMeta': dict(self.sync_meta),
-            'dataHealth': dict(self.data_health),
-            'theme': self.theme,
-            'windowGeometry': self.window_geometry,
-            'proxyUrl': self.proxy_url,
-            'generatorOptions': dict(self.generator_options),
+            "favorites": list(self.favorites),
+            "history": list(self.history),
+            "ticketBook": list(self.ticket_book),
+            "campaigns": list(self.campaigns),
+            "pension720Tickets": list(self.pension720_tickets),
+            "pension720Campaigns": list(self.pension720_campaigns),
+            "strategyPrefs": dict(self.strategy_prefs),
+            "strategyPresets": list(self.strategy_presets),
+            "alertPrefs": dict(self.alert_prefs),
+            "syncMeta": dict(self.sync_meta),
+            "dataHealth": dict(self.data_health),
+            "theme": self.theme,
+            "windowGeometry": self.window_geometry,
+            "proxyUrl": self.proxy_url,
+            "generatorOptions": dict(self.generator_options),
         }
 
 
 __all__ = [
-    'AlertPrefs',
-    'AppState',
-    'BacktestComparison',
-    'CampaignEntry',
-    'DataHealth',
-    'Pension720CampaignEntry',
-    'Pension720TicketEntry',
-    'StrategyFilters',
-    'StrategyParams',
-    'StrategyRequest',
-    'SyncMeta',
-    'TicketCheck',
-    'TicketEntry',
+    "AlertPrefs",
+    "AppState",
+    "BacktestComparison",
+    "CampaignEntry",
+    "DataHealth",
+    "Pension720CampaignEntry",
+    "Pension720TicketEntry",
+    "StrategyFilters",
+    "StrategyParams",
+    "StrategyRequest",
+    "SyncMeta",
+    "TicketCheck",
+    "TicketEntry",
 ]

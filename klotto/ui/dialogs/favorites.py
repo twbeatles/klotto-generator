@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -38,14 +37,16 @@ class FavoritesDialog(SavedNumbersBaseDialog):
             f"""
             font-size: 18px;
             font-weight: bold;
-            color: {theme['text_primary']};
+            color: {theme["text_primary"]};
             padding-bottom: 5px;
         """
         )
         layout.addWidget(header_label)
 
         self.count_label = QLabel("")
-        self.count_label.setStyleSheet(f"color: {theme['text_muted']}; font-size: 13px;")
+        self.count_label.setStyleSheet(
+            f"color: {theme['text_muted']}; font-size: 13px;"
+        )
         layout.addWidget(self.count_label)
 
         self.list_widget = QListWidget()
@@ -61,7 +62,7 @@ class FavoritesDialog(SavedNumbersBaseDialog):
         copy_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -69,7 +70,7 @@ class FavoritesDialog(SavedNumbersBaseDialog):
                 font-weight: bold;
             }}
             QPushButton:hover {{
-                background-color: {theme['accent_hover']};
+                background-color: {theme["accent_hover"]};
             }}
         """
         )
@@ -81,14 +82,14 @@ class FavoritesDialog(SavedNumbersBaseDialog):
         qr_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['success']};
+                background-color: {theme["success"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
                 padding: 8px 16px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['success_light']}; color: {theme['success']}; }}
+            QPushButton:hover {{ background-color: {theme["success_light"]}; color: {theme["success"]}; }}
         """
         )
         qr_btn.clicked.connect(self._show_selected_qr)
@@ -99,7 +100,7 @@ class FavoritesDialog(SavedNumbersBaseDialog):
         delete_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['danger']};
+                background-color: {theme["danger"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -121,7 +122,7 @@ class FavoritesDialog(SavedNumbersBaseDialog):
         close_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['neutral']};
+                background-color: {theme["neutral"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -129,8 +130,8 @@ class FavoritesDialog(SavedNumbersBaseDialog):
                 font-weight: bold;
             }}
             QPushButton:hover {{
-                background-color: {theme['bg_tertiary']};
-                color: {theme['text_primary']};
+                background-color: {theme["bg_tertiary"]};
+                color: {theme["text_primary"]};
             }}
         """
         )

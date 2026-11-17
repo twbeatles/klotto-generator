@@ -55,7 +55,9 @@ class ResultsPanel(QFrame):
         self.results_layout.setSpacing(0)
         self.results_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.placeholder_label = QLabel("번호 생성하기 버튼을 눌러주세요.\n행운의 번호가 기다리고 있습니다!")
+        self.placeholder_label = QLabel(
+            "번호 생성하기 버튼을 눌러주세요.\n행운의 번호가 기다리고 있습니다!"
+        )
         self.placeholder_label.setObjectName("placeholderLabel")
         self.placeholder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.results_layout.addWidget(self.placeholder_label)
@@ -84,17 +86,23 @@ class ResultsPanel(QFrame):
         if self.results_layout.count() > 1:
             line = QFrame()
             line.setFrameShape(QFrame.Shape.HLine)
-            line.setStyleSheet(f"background-color: {ThemeManager.get_theme()['border_light']}; margin: 10px 0;")
+            line.setStyleSheet(
+                f"background-color: {ThemeManager.get_theme()['border_light']}; margin: 10px 0;"
+            )
             self.results_layout.addWidget(line)
 
         self.results_container.setUpdatesEnabled(False)
         try:
             for offset, numbers in enumerate(sets):
                 analysis = NumberAnalyzer.analyze(numbers)
-                matched_info = NumberAnalyzer.compare_with_winning(numbers, winning_numbers, bonus)
+                matched_info = NumberAnalyzer.compare_with_winning(
+                    numbers, winning_numbers, bonus
+                )
                 matched_numbers = matched_info.get("matched", [])
 
-                row = ResultRow(start_index + offset + 1, numbers, analysis, matched_numbers)
+                row = ResultRow(
+                    start_index + offset + 1, numbers, analysis, matched_numbers
+                )
                 row.favoriteClicked.connect(favorite_callback)
                 row.copyClicked.connect(copy_callback)
                 self.results_layout.addWidget(row)
@@ -113,7 +121,9 @@ class ResultsPanel(QFrame):
             if widget is not None:
                 widget.deleteLater()
 
-        self.placeholder_label = QLabel("번호 생성하기 버튼을 눌러주세요.\n행운의 번호가 기다리고 있습니다!")
+        self.placeholder_label = QLabel(
+            "번호 생성하기 버튼을 눌러주세요.\n행운의 번호가 기다리고 있습니다!"
+        )
         self.placeholder_label.setObjectName("placeholderLabel")
         self.placeholder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.results_layout.addWidget(self.placeholder_label)

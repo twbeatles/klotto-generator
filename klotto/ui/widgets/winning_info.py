@@ -130,14 +130,14 @@ class WinningInfoWidget(QWidget):
         self.refresh_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border-radius: 5px;
                 padding: 5px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['accent_hover']}; }}
-            QPushButton:disabled {{ background-color: {theme['bg_tertiary']}; color: {theme['text_muted']}; }}
+            QPushButton:hover {{ background-color: {theme["accent_hover"]}; }}
+            QPushButton:disabled {{ background-color: {theme["bg_tertiary"]}; color: {theme["text_muted"]}; }}
         """
         )
         self.toggle_btn.setStyleSheet(
@@ -145,11 +145,11 @@ class WinningInfoWidget(QWidget):
             QPushButton {{
                 background: transparent;
                 border: none;
-                color: {theme['text_secondary']};
+                color: {theme["text_secondary"]};
                 font-size: 12px;
             }}
             QPushButton:hover {{
-                background: {theme['bg_tertiary']};
+                background: {theme["bg_tertiary"]};
                 border-radius: 4px;
             }}
         """
@@ -172,7 +172,9 @@ class WinningInfoWidget(QWidget):
             "danger": theme["danger"],
         }
         self.status_label.setText(text)
-        self.status_label.setStyleSheet(f"color: {color_map.get(tone, theme['text_muted'])}; font-size: 14px;")
+        self.status_label.setStyleSheet(
+            f"color: {color_map.get(tone, theme['text_muted'])}; font-size: 14px;"
+        )
         self.status_label.setVisible(True)
 
     def _clear_layout(self, layout):
@@ -193,7 +195,9 @@ class WinningInfoWidget(QWidget):
         numbers = list(draw_data["numbers"])
         bonus = int(draw_data["bonus"])
 
-        date_label = QLabel(f"<b>{draw_no}회</b> ({draw_date})" if draw_date else f"<b>{draw_no}회</b>")
+        date_label = QLabel(
+            f"<b>{draw_no}회</b> ({draw_date})" if draw_date else f"<b>{draw_no}회</b>"
+        )
         date_label.setStyleSheet(f"font-size: 13px; color: {theme['text_secondary']};")
         self.numbers_layout.addWidget(date_label)
 
@@ -201,7 +205,9 @@ class WinningInfoWidget(QWidget):
             self.numbers_layout.addWidget(LottoBall(number, size=34))
 
         plus_label = QLabel("+")
-        plus_label.setStyleSheet(f"font-size: 16px; font-weight: bold; color: {theme['text_muted']};")
+        plus_label.setStyleSheet(
+            f"font-size: 16px; font-weight: bold; color: {theme['text_muted']};"
+        )
         self.numbers_layout.addWidget(plus_label)
         self.numbers_layout.addWidget(LottoBall(bonus, size=34))
 
@@ -246,7 +252,9 @@ class WinningInfoWidget(QWidget):
         cached = self.stats_manager.get_draw_data(draw_no)
         if cached:
             self._render_draw_data(cached)
-            self._set_status("저장된 정보를 보여주며 최신 정보를 확인하고 있어요.", "accent")
+            self._set_status(
+                "저장된 정보를 보여주며 최신 정보를 확인하고 있어요.", "accent"
+            )
         else:
             self._reset_view()
             self._set_status("최신 정보를 확인하고 있어요.", "accent")
@@ -262,7 +270,10 @@ class WinningInfoWidget(QWidget):
 
         expected_draw_no = self._pending_draw_no
         if expected_draw_no and normalized["draw_no"] != expected_draw_no:
-            logger.warning("Ignoring stale winning info payload for draw #%s", normalized["draw_no"])
+            logger.warning(
+                "Ignoring stale winning info payload for draw #%s",
+                normalized["draw_no"],
+            )
             return
 
         status = self.stats_manager.upsert_winning_data(
@@ -278,7 +289,9 @@ class WinningInfoWidget(QWidget):
             self._on_error("당첨 데이터 저장 오류")
             return
 
-        draw_data = self.stats_manager.get_draw_data(normalized["draw_no"]) or normalized
+        draw_data = (
+            self.stats_manager.get_draw_data(normalized["draw_no"]) or normalized
+        )
         self._render_draw_data(draw_data)
         self.refresh_btn.setEnabled(True)
         self._set_status("최신 정보로 업데이트했어요.", "accent")
@@ -288,7 +301,10 @@ class WinningInfoWidget(QWidget):
         self.refresh_btn.setEnabled(True)
 
         if self.current_data is not None:
-            self._set_status(f"인터넷 연결이 원활하지 않아 저장된 정보를 보여줘요. ({error_msg})", "danger")
+            self._set_status(
+                f"인터넷 연결이 원활하지 않아 저장된 정보를 보여줘요. ({error_msg})",
+                "danger",
+            )
             return
 
         self._reset_view()

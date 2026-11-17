@@ -77,7 +77,9 @@ class SmartNumberGenerator:
                 current_candidates = valid_candidates
 
             if not current_candidates:
-                raise GenerationFailure("candidate_exhausted", "조건을 만족하는 후보가 소진되었습니다.")
+                raise GenerationFailure(
+                    "candidate_exhausted", "조건을 만족하는 후보가 소진되었습니다."
+                )
 
             total_weight = sum(weight for _, weight in current_candidates)
             if total_weight <= 0:
@@ -98,10 +100,14 @@ class SmartNumberGenerator:
 
             selected_num = selected_tuple[0]
             result.append(selected_num)
-            candidates = [candidate for candidate in candidates if candidate[0] != selected_num]
+            candidates = [
+                candidate for candidate in candidates if candidate[0] != selected_num
+            ]
 
         if len(result) < 6:
-            raise GenerationFailure("candidate_exhausted", "조건을 만족하는 후보가 소진되었습니다.")
+            raise GenerationFailure(
+                "candidate_exhausted", "조건을 만족하는 후보가 소진되었습니다."
+            )
 
         return sorted(result)
 

@@ -170,7 +170,9 @@ class WinningStatsManager:
             total_sales=self._normalize_metadata_value(total_sales),
         )
 
-    def _merge_records(self, existing: WinningRecord | None, incoming: WinningRecord) -> WinningRecord:
+    def _merge_records(
+        self, existing: WinningRecord | None, incoming: WinningRecord
+    ) -> WinningRecord:
         if existing is None:
             return self._build_record(
                 incoming["draw_no"],
@@ -187,9 +189,12 @@ class WinningStatsManager:
             incoming["numbers"],
             incoming["bonus"],
             draw_date=incoming.get("date") or existing.get("date", ""),
-            first_prize=incoming.get("first_prize", 0) or existing.get("first_prize", 0),
-            first_winners=incoming.get("first_winners", 0) or existing.get("first_winners", 0),
-            total_sales=incoming.get("total_sales", 0) or existing.get("total_sales", 0),
+            first_prize=incoming.get("first_prize", 0)
+            or existing.get("first_prize", 0),
+            first_winners=incoming.get("first_winners", 0)
+            or existing.get("first_winners", 0),
+            total_sales=incoming.get("total_sales", 0)
+            or existing.get("total_sales", 0),
         )
 
     @staticmethod
@@ -243,7 +248,9 @@ class WinningStatsManager:
         else:
             self.winning_data.append(stored)
 
-        self.winning_data.sort(key=lambda item: int(item.get("draw_no", 0)), reverse=True)
+        self.winning_data.sort(
+            key=lambda item: int(item.get("draw_no", 0)), reverse=True
+        )
         self._draw_index[draw_no] = stored
         self._invalidate_analysis_cache()
 
@@ -292,7 +299,9 @@ class WinningStatsManager:
                 parsed_data.append(record)
 
             if invalid_count:
-                logger.warning("Skipped %s invalid winning records from DB", invalid_count)
+                logger.warning(
+                    "Skipped %s invalid winning records from DB", invalid_count
+                )
 
             if not parsed_data:
                 return False
@@ -397,7 +406,9 @@ class WinningStatsManager:
                     seen_draws.add(draw_no)
 
                 self._set_winning_data(parsed_data)
-                logger.info("Loaded %s winning records from JSON", len(self.winning_data))
+                logger.info(
+                    "Loaded %s winning records from JSON", len(self.winning_data)
+                )
             else:
                 self._set_winning_data([])
         except Exception as exc:
@@ -455,7 +466,11 @@ class WinningStatsManager:
                 return "invalid"
 
         cached = self._draw_index.get(int(merged["draw_no"]))
-        if status != "unchanged" or cached is None or not self._records_equal(cached, merged):
+        if (
+            status != "unchanged"
+            or cached is None
+            or not self._records_equal(cached, merged)
+        ):
             self._store_cached_record(merged)
             self._trim_json_cache()
             self._save()
@@ -529,7 +544,9 @@ class WinningStatsManager:
             if bonus in bonus_counts:
                 bonus_counts[bonus] += 1
 
-        sorted_by_count = sorted(number_counts.items(), key=lambda item: item[1], reverse=True)
+        sorted_by_count = sorted(
+            number_counts.items(), key=lambda item: item[1], reverse=True
+        )
 
         self._frequency_cache = {
             "total_draws": len(self.winning_data),
@@ -579,7 +596,9 @@ class WinningStatsManager:
                     pair = (nums[i], nums[j])
                     pair_counts[pair] = pair_counts.get(pair, 0) + 1
 
-        sorted_pairs = sorted(pair_counts.items(), key=lambda item: item[1], reverse=True)
+        sorted_pairs = sorted(
+            pair_counts.items(), key=lambda item: item[1], reverse=True
+        )
         self._pair_cache = {"top_pairs": sorted_pairs[:10]}
         return dict(self._pair_cache)
 

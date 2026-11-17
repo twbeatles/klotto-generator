@@ -37,14 +37,16 @@ class HistoryDialog(SavedNumbersBaseDialog):
             f"""
             font-size: 18px;
             font-weight: bold;
-            color: {theme['text_primary']};
+            color: {theme["text_primary"]};
         """
         )
         header_layout.addWidget(header_label)
         header_layout.addStretch()
 
         self.count_label = QLabel("")
-        self.count_label.setStyleSheet(f"color: {theme['text_muted']}; font-size: 13px;")
+        self.count_label.setStyleSheet(
+            f"color: {theme['text_muted']}; font-size: 13px;"
+        )
         header_layout.addWidget(self.count_label)
         layout.addLayout(header_layout)
 
@@ -61,14 +63,14 @@ class HistoryDialog(SavedNumbersBaseDialog):
         copy_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['accent']};
+                background-color: {theme["accent"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
                 padding: 8px 16px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['accent_hover']}; }}
+            QPushButton:hover {{ background-color: {theme["accent_hover"]}; }}
         """
         )
         copy_btn.clicked.connect(self._copy_selected)
@@ -79,14 +81,14 @@ class HistoryDialog(SavedNumbersBaseDialog):
         qr_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['success']};
+                background-color: {theme["success"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
                 padding: 8px 16px;
                 font-weight: bold;
             }}
-            QPushButton:hover {{ background-color: {theme['success_light']}; color: {theme['success']}; }}
+            QPushButton:hover {{ background-color: {theme["success_light"]}; color: {theme["success"]}; }}
         """
         )
         qr_btn.clicked.connect(self._show_selected_qr)
@@ -97,7 +99,7 @@ class HistoryDialog(SavedNumbersBaseDialog):
         clear_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['danger']};
+                background-color: {theme["danger"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -117,7 +119,7 @@ class HistoryDialog(SavedNumbersBaseDialog):
         close_btn.setStyleSheet(
             f"""
             QPushButton {{
-                background-color: {theme['neutral']};
+                background-color: {theme["neutral"]};
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -125,8 +127,8 @@ class HistoryDialog(SavedNumbersBaseDialog):
                 font-weight: bold;
             }}
             QPushButton:hover {{
-                background-color: {theme['bg_tertiary']};
-                color: {theme['text_primary']};
+                background-color: {theme["bg_tertiary"]};
+                color: {theme["text_primary"]};
             }}
         """
         )

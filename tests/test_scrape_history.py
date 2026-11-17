@@ -13,9 +13,7 @@ def _make_conn(draw_nos: list[int]) -> sqlite3.Connection:
         " num6 INTEGER, bonus INTEGER, prize_amount INTEGER,"
         " winners_count INTEGER, total_sales INTEGER)"
     )
-    conn.executemany(
-        "INSERT INTO draws (draw_no) VALUES (?)", [(n,) for n in draw_nos]
-    )
+    conn.executemany("INSERT INTO draws (draw_no) VALUES (?)", [(n,) for n in draw_nos])
     return conn
 
 
