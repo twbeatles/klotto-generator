@@ -499,6 +499,20 @@ class LottoApp(QMainWindow):
         settled = self.store.settle_tickets_if_possible(
             self.store.state["ticketBook"], self.stats_manager.winning_data
         )
+        conflicting_draws = sorted(
+            {
+                int(draw_no)
+                for draw_no in (summary.get("conflictingDraws") or [])
+                if int(draw_no or 0) > 0
+            }
+        )
+        fetched_draw_nos = sorted(
+            {
+                int(item.get("draw_no", 0) or 0)
+                for item in (summary.get("fetched_records") or [])
+                if isinstance(item, dict) and int(item.get("draw_no", 0) or 0) > 0
+            }
+        )
         applied_count = inserted + updated + unchanged
         if cancelled:
             final_status = "cancelled"
@@ -508,6 +522,8 @@ class LottoApp(QMainWindow):
             final_status = "failure"
         elif invalid and applied_count == 0:
             final_status = "failure"
+        elif conflicting_draws:
+            final_status = "warning"
         else:
             final_status = "success"
 
@@ -523,6 +539,9 @@ class LottoApp(QMainWindow):
             f"새로 가져옴 {inserted}개·업데이트 {updated}개·이미 최신 {unchanged}개·"
             f"실패 {len(failed_draws)}개·구매 목록 확인 {settled}개"
         )
+        if conflicting_draws:
+            conflict_message = ", ".join(str(item) for item in conflicting_draws[:10])
+            summary_message += f"·확인 필요 {len(conflicting_draws)}개({conflict_message})"
         if final_status == "success":
             sync_meta["lastSuccessAt"] = now
             sync_meta["lastSuccessDrawNo"] = latest
@@ -548,9 +567,24 @@ class LottoApp(QMainWindow):
         self.store.state["syncMeta"] = sync_meta
         summary["settledTickets"] = settled
         summary["status"] = final_status
-        self.store.save()
+        conflicting_set = set(conflicting_draws)
+        verified_draws = [
+            draw_no for draw_no in fetched_draw_nos if draw_no not in conflicting_set
+        ]
+        if conflicting_draws:
+            self.store.mark_draws_unverified(conflicting_draws)
+        if verified_draws and final_status in ("success", "warning"):
+            self.store.mark_draws_verified(verified_draws)
+        else:
+            self.store.save()
         self.refresh_all_views()
         self.settings_page.append_log(summary_message)
+        if conflicting_draws:
+            self.settings_page.append_log(
+                "기존 번호와 다른 회차 "
+                f"{', '.join(str(item) for item in conflicting_draws)}는 "
+                "확인 전까지 검증 대기로 표시했어요."
+            )
 
         alert_prefs = self.store.get_alert_prefs()
         if (

@@ -1568,3 +1568,101 @@ def test_wait_for_thread_times_out_on_stuck_task(qapp: QApplication):
     finally:
         task.wait(5000)
         assert not task.isRunning()
+
+
+def test_sync_conflict_marks_unverified_and_warns(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    app, store, _fake_stats = _build_app(
+        monkeypatch,
+        tmp_path,
+        [
+            {
+                "draw_no": 4,
+                "numbers": [1, 2, 3, 4, 5, 6],
+                "bonus": 7,
+                "date": "2026-04-08",
+            },
+        ],
+        expected_latest_draw=4,
+    )
+    try:
+        store.mark_draws_unverified([2])
+        app._on_sync_finished(
+            {
+                "mode": "standard",
+                "fetched_records": [
+                    {
+                        "draw_no": 4,
+                        "numbers": [11, 12, 13, 14, 15, 16],
+                        "bonus": 7,
+                        "date": "2026-04-08",
+                        "first_prize": 1000000000,
+                        "first_winners": 10,
+                        "total_sales": 5000000000,
+                    }
+                ],
+                "failed_draws": [],
+                "conflictingDraws": [4],
+                "fetchSource": "official",
+                "recentMissingCount": 0,
+                "historicalMissingCount": 0,
+                "cancelled": False,
+            }
+        )
+
+        assert store.state["syncMeta"]["lastWarningAt"] != ""
+        assert "4" in store.state["syncMeta"]["lastWarningMessage"]
+        assert store.get_unverified_draw_nos() == [2, 4]
+        log_text = app.settings_page.log.toPlainText()
+        assert "확인 필요" in log_text
+        assert "검증 대기" in app.settings_page.sync_label.text()
+    finally:
+        app.close()
+
+
+def test_sync_success_verifies_previously_unverified(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    app, store, _fake_stats = _build_app(
+        monkeypatch,
+        tmp_path,
+        [
+            {
+                "draw_no": 4,
+                "numbers": [1, 2, 3, 4, 5, 6],
+                "bonus": 7,
+                "date": "2026-04-08",
+            },
+        ],
+        expected_latest_draw=4,
+    )
+    try:
+        store.mark_draws_unverified([4])
+        app._on_sync_finished(
+            {
+                "mode": "standard",
+                "fetched_records": [
+                    {
+                        "draw_no": 4,
+                        "numbers": [1, 2, 3, 4, 5, 6],
+                        "bonus": 7,
+                        "date": "2026-04-08",
+                        "first_prize": 1000000000,
+                        "first_winners": 10,
+                        "total_sales": 5000000000,
+                    }
+                ],
+                "failed_draws": [],
+                "conflictingDraws": [],
+                "fetchSource": "official",
+                "recentMissingCount": 0,
+                "historicalMissingCount": 0,
+                "cancelled": False,
+            }
+        )
+
+        assert store.state["syncMeta"]["lastSuccessAt"] != ""
+        assert store.get_unverified_draw_nos() == []
+    finally:
+        app.close()

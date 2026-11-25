@@ -9,6 +9,7 @@ from .normalization import NormalizationMixin
 from .pension720 import Pension720StoreMixin
 from .strategy_prefs import StrategyPrefsMixin
 from .tickets import TicketStoreMixin
+from .verification import VerificationMixin
 
 __all__ = [
     "BackupStoreMixin",
@@ -20,4 +21,5 @@ __all__ = [
     "StoreBaseMixin",
     "StrategyPrefsMixin",
     "TicketStoreMixin",
+    "VerificationMixin",
 ]

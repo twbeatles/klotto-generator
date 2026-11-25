@@ -10,6 +10,7 @@ from klotto.data.store.normalization import NormalizationMixin
 from klotto.data.store.pension720 import Pension720StoreMixin
 from klotto.data.store.strategy_prefs import StrategyPrefsMixin
 from klotto.data.store.tickets import TicketStoreMixin
+from klotto.data.store.verification import VerificationMixin
 
 
 class AppStateStore(
@@ -22,6 +23,7 @@ class AppStateStore(
     Pension720StoreMixin,
     StrategyPrefsMixin,
     BackupStoreMixin,
+    VerificationMixin,
 ):
     """Unified application state store composed from single-responsibility mixins."""
 

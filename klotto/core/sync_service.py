@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import sqlite3
 from pathlib import Path
 from typing import Any, cast
@@ -9,9 +8,10 @@ from PySide6.QtCore import QThread, Signal
 
 from klotto.config import APP_CONFIG
 from klotto.core.draws import (
-    convert_new_api_response,
     estimate_latest_draw,
-    normalize_legacy_draw_payload,
+    extract_single_draw_from_payload,
+    get_max_allowed_draw_no,
+    parse_sync_payload,
     split_missing_draws,
 )
 from klotto.core.stats import (
@@ -19,8 +19,17 @@ from klotto.core.stats import (
     ensure_draws_schema,
     upsert_draw_record,
 )
+from klotto.data.store.verification import (
+    detect_draw_conflicts,
+    resolve_fetch_source,
+)
 from klotto.logging import logger
-from klotto.net.http import fetch_lotto_api_text
+from klotto.net.endpoints import MAX_PROXY_RANGE
+from klotto.net.http import (
+    fetch_lotto_api_text,
+    fetch_proxy_range_payload,
+    is_worker_proxy_url,
+)
 
 DB_LOCK_TIMEOUT_S = 30.0
 
@@ -162,9 +171,8 @@ class LottoSyncWorker(QThread):
             attempts += 1
             try:
                 raw_data = fetch_lotto_api_text(draw_no, proxy_url=self.proxy_url)
-                payload = json.loads(raw_data)
-                legacy_payload = convert_new_api_response(payload)
-                normalized = normalize_legacy_draw_payload(legacy_payload or {})
+                parsed = parse_sync_payload(raw_data)
+                normalized = extract_single_draw_from_payload(parsed)
                 if normalized:
                     return normalized
                 return None
@@ -176,6 +184,122 @@ class LottoSyncWorker(QThread):
                     return None
                 self.msleep(500)
 
+    @staticmethod
+    def _normalize_range_row(item: Any) -> dict[str, Any] | None:
+        """Worker range 행(정규 키)을 데스크톱 레코드로 매핑."""
+        if not isinstance(item, dict):
+            return None
+        try:
+            draw_no = int(item.get("draw_no", 0))
+        except (TypeError, ValueError):
+            return None
+        numbers = item.get("numbers")
+        try:
+            bonus = int(item.get("bonus", 0))
+        except (TypeError, ValueError):
+            return None
+        if (
+            draw_no <= 0
+            or not isinstance(numbers, list)
+            or len(numbers) != 6
+            or len({int(n) for n in numbers}) != 6
+            or any(int(n) < 1 or int(n) > 45 for n in numbers)
+            or bonus < 1
+            or bonus > 45
+            or bonus in [int(n) for n in numbers]
+        ):
+            return None
+        date_value = item.get("date") if isinstance(item.get("date"), str) else ""
+        return {
+            "draw_no": draw_no,
+            "date": date_value,
+            "numbers": [int(n) for n in numbers],
+            "bonus": bonus,
+            "first_prize": int(item.get("prize_amount", 0) or 0),
+            "first_winners": int(item.get("winners_count", 0) or 0),
+            "total_sales": int(item.get("total_sales", 0) or 0),
+        }
+
+    def _fetch_range_chunk(
+        self, from_no: int, to_no: int
+    ) -> tuple[list[dict[str, Any]], list[int]]:
+        """Worker range 한 창 조회. (성공 행, 실패 회차) 반환."""
+        payload = fetch_proxy_range_payload(
+            from_no, to_no, proxy_url=self.proxy_url
+        )
+        if not payload:
+            return [], list(range(from_no, to_no + 1))
+        rows = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(rows, list):
+            legacy = payload.get("data", {}).get("list", []) if isinstance(payload, dict) else []
+            converted = [
+                extract_single_draw_from_payload({"data": {"list": [row]}})
+                for row in (legacy if isinstance(legacy, list) else [])
+            ]
+            ok = [row for row in converted if row]
+            missing = payload.get("missing", []) if isinstance(payload, dict) else []
+            missing_nos = [int(n) for n in missing if int(n or 0) > 0]
+            fetched_nos = {int(r["draw_no"]) for r in ok}
+            failed = [n for n in range(from_no, to_no + 1) if n not in fetched_nos]
+            return ok, sorted(set(failed) | set(missing_nos))
+        ok_rows = []
+        for row in rows:
+            normalized = self._normalize_range_row(row)
+            if normalized:
+                ok_rows.append(normalized)
+        fetched_nos = {int(r["draw_no"]) for r in ok_rows}
+        missing = payload.get("missing", []) if isinstance(payload, dict) else []
+        missing_nos = {
+            int(n) for n in (missing if isinstance(missing, list) else []) if int(n or 0) > 0
+        }
+        failed = {n for n in range(from_no, to_no + 1) if n not in fetched_nos}
+        return ok_rows, sorted(failed | missing_nos)
+
+    def _load_existing_records(
+        self, draw_nos: set[int]
+    ) -> list[dict[str, Any]]:
+        """충돌 비교용 기존 DB 행을 정규 레코드로 읽는다."""
+        if not draw_nos:
+            return []
+        try:
+            with sqlite3.connect(self.db_path, timeout=DB_LOCK_TIMEOUT_S) as conn:
+                placeholders = ",".join("?" for _ in draw_nos)
+                cursor = conn.cursor()
+                cursor.execute(
+                    f"SELECT draw_no, date, num1, num2, num3, num4, num5, num6,"
+                    f" bonus FROM draws WHERE draw_no IN ({placeholders})",
+                    tuple(sorted(draw_nos)),
+                )
+                rows = cursor.fetchall()
+        except Exception as exc:
+            logger.error("Failed to read existing draws for conflict check: %s", exc)
+            return []
+        records: list[dict[str, Any]] = []
+        for row in rows:
+            try:
+                records.append(
+                    {
+                        "draw_no": int(row[0]),
+                        "date": str(row[1] or ""),
+                        "numbers": [int(row[index]) for index in range(2, 8)],
+                        "bonus": int(row[8]),
+                    }
+                )
+            except (TypeError, ValueError, IndexError):
+                continue
+        return records
+
+    def _detect_conflicts(
+        self, fetched_records: list[dict[str, Any]]
+    ) -> list[int]:
+        draw_nos = {
+            int(record.get("draw_no", 0) or 0) for record in fetched_records
+        } - {0}
+        if not draw_nos:
+            return []
+        existing = self._load_existing_records(draw_nos)
+        return detect_draw_conflicts(existing, fetched_records)
+
     def _build_summary(
         self,
         *,
@@ -185,6 +309,7 @@ class LottoSyncWorker(QThread):
         cancelled: bool,
         recent_missing_count: int,
         historical_missing_count: int,
+        conflicting_draws: list[int] | None = None,
     ) -> dict[str, Any]:
         if cancelled:
             status = "cancelled"
@@ -201,6 +326,8 @@ class LottoSyncWorker(QThread):
             "attemptedDraws": list(targets),
             "fetched_records": list(fetched_records),
             "failed_draws": list(failed_draws),
+            "conflictingDraws": list(conflicting_draws or []),
+            "fetchSource": resolve_fetch_source(self.proxy_url),
             "recentMissingCount": int(recent_missing_count),
             "historicalMissingCount": int(historical_missing_count),
             "settledTickets": 0,
@@ -242,11 +369,65 @@ class LottoSyncWorker(QThread):
             )
             return
 
+        max_allowed = get_max_allowed_draw_no()
+        future_targets = [draw_no for draw_no in targets if draw_no > max_allowed]
+        if future_targets:
+            logger.warning(
+                "Skipping unreleased future draws %s (max allowed: %s)",
+                future_targets,
+                max_allowed,
+            )
+            targets = [draw_no for draw_no in targets if draw_no <= max_allowed]
+
         fetched_records: list[dict[str, Any]] = []
-        failed_draws: list[int] = []
+        failed_draws: list[int] = list(future_targets)
         cancelled = False
 
-        for draw_no in targets:
+        remaining = list(targets)
+        if remaining and is_worker_proxy_url(self.proxy_url):
+            # Worker range 벌크 조회 fast-path (웹앱 /proxy/range 규칙).
+            span_from, span_to = min(remaining), max(remaining)
+            if span_to - span_from <= MAX_PROXY_RANGE * 4:
+                cursor = span_from
+                bulk_ok: dict[int, dict[str, Any]] = {}
+                bulk_failed: set[int] = set()
+                bulk_used = False
+                while cursor <= span_to:
+                    window_to = min(cursor + MAX_PROXY_RANGE - 1, span_to)
+                    rows, failed = self._fetch_range_chunk(cursor, window_to)
+                    bulk_used = True
+                    for row in rows:
+                        bulk_ok[int(row["draw_no"])] = row
+                    bulk_failed.update(failed)
+                    if self._is_cancelled:
+                        cancelled = True
+                        break
+                    cursor = window_to + 1
+                if bulk_used and bulk_ok:
+                    for draw_no in remaining:
+                        if self._is_cancelled:
+                            cancelled = True
+                            break
+                        if draw_no in bulk_ok:
+                            fetched_records.append(bulk_ok[draw_no])
+                            logger.info(
+                                "Fetched draw #%s for sync (%s, range)",
+                                draw_no,
+                                self.mode,
+                            )
+                        elif draw_no in bulk_failed:
+                            record = self._fetch_draw(draw_no)
+                            if record:
+                                fetched_records.append(record)
+                            else:
+                                failed_draws.append(draw_no)
+                        self.progress.emit(
+                            len(fetched_records) + len(failed_draws),
+                            len(targets) + len(future_targets),
+                        )
+                    remaining = []
+
+        for draw_no in remaining:
             if self._is_cancelled:
                 cancelled = True
                 break
@@ -261,6 +442,13 @@ class LottoSyncWorker(QThread):
             self.progress.emit(len(fetched_records) + len(failed_draws), len(targets))
             self.msleep(200)
 
+        conflicting_draws = self._detect_conflicts(fetched_records)
+        if conflicting_draws:
+            logger.warning(
+                "Draw conflicts detected (existing DB differs): %s",
+                conflicting_draws,
+            )
+
         applied_draws, apply_failed = self._apply_records_to_db(fetched_records)
         for draw_no in apply_failed:
             if draw_no not in failed_draws:
@@ -273,6 +461,7 @@ class LottoSyncWorker(QThread):
             cancelled=cancelled,
             recent_missing_count=recent_missing_count,
             historical_missing_count=historical_missing_count,
+            conflicting_draws=conflicting_draws,
         )
         summary["dbApplied"] = True
         summary["appliedCounts"] = {
@@ -331,13 +520,15 @@ def start_background_sync(stats_manager=None) -> LottoSyncWorker | None:
             inserted_count = len(fetched_records)
 
         logger.info(
-            "Background sync finished: status=%s inserted=%s updated=%s unchanged=%s invalid=%s failed=%s cancelled=%s",
+            "Background sync finished: status=%s inserted=%s updated=%s unchanged=%s invalid=%s failed=%s conflicts=%s source=%s cancelled=%s",
             summary.get("status"),
             inserted_count,
             updated_count,
             unchanged_count,
             invalid_count,
             len(failed_draws),
+            summary.get("conflictingDraws", []),
+            summary.get("fetchSource", ""),
             cancelled,
         )
 

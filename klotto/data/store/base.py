@@ -13,6 +13,7 @@ from klotto.core.pension720_strategy_catalog import (
 )
 from klotto.core.strategy_catalog import create_default_strategy_request
 from klotto.data.store.api import StoreAPI
+from klotto.data.store.verification import normalize_unverified_draw_nos
 from klotto.data.store_utils import load_json_data, save_json_atomic
 from klotto.logging import logger
 from klotto.net.http import normalize_proxy_url
@@ -61,6 +62,7 @@ class StoreBaseMixin(StoreAPI):
                 "lastFailureMessage": "",
                 "lastWarningAt": "",
                 "lastWarningMessage": "",
+                "unverifiedDrawNos": [],
             },
             "dataHealth": {
                 "availability": "none",
@@ -253,7 +255,13 @@ class StoreBaseMixin(StoreAPI):
         state["alertPrefs"] = self.normalize_alert_prefs(
             {**defaults["alertPrefs"], **alert_prefs_raw}
         )
-        state["syncMeta"] = {**defaults["syncMeta"], **sync_meta_raw}
+        state["syncMeta"] = {
+            **defaults["syncMeta"],
+            **sync_meta_raw,
+            "unverifiedDrawNos": normalize_unverified_draw_nos(
+                sync_meta_raw.get("unverifiedDrawNos", [])
+            ),
+        }
         state["dataHealth"] = {**defaults["dataHealth"], **data_health_raw}
         state["pension720DataHealth"] = self.normalize_pension720_data_health(
             {**defaults["pension720DataHealth"], **pension720_health_raw}

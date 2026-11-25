@@ -5,7 +5,11 @@ import urllib.error
 
 from PySide6.QtCore import QObject, QThread, Signal
 
-from klotto.core.draws import convert_new_api_response
+from klotto.core.draws import (
+    convert_new_api_response,
+    extract_single_draw_from_payload,
+    parse_sync_payload,
+)
 from klotto.logging import logger
 from klotto.net.http import fetch_lotto_api_text
 
@@ -44,8 +48,33 @@ class LottoApiWorker(QThread):
                     self.error.emit(f"{draw_no}회차: 서버 응답 오류")
                     continue
 
-                payload = json.loads(raw_data)
-                converted = convert_new_api_response(payload)
+                parsed = parse_sync_payload(raw_data)
+                normalized = extract_single_draw_from_payload(parsed)
+                if normalized:
+                    logger.info("Successfully fetched draw #%s", draw_no)
+                    self.finished.emit(
+                        {
+                            "returnValue": "success",
+                            "drwNo": normalized["draw_no"],
+                            "drwNoDate": normalized.get("date", ""),
+                            "drwtNo1": normalized["numbers"][0],
+                            "drwtNo2": normalized["numbers"][1],
+                            "drwtNo3": normalized["numbers"][2],
+                            "drwtNo4": normalized["numbers"][3],
+                            "drwtNo5": normalized["numbers"][4],
+                            "drwtNo6": normalized["numbers"][5],
+                            "bnusNo": normalized["bonus"],
+                            "firstWinamnt": normalized.get("first_prize", 0),
+                            "firstPrzwnerCo": normalized.get("first_winners", 0),
+                            "totSellamnt": normalized.get("total_sales", 0),
+                        }
+                    )
+                    continue
+                converted = (
+                    convert_new_api_response(parsed)
+                    if isinstance(parsed, dict)
+                    else None
+                )
                 if converted and converted.get("drwNo"):
                     logger.info("Successfully fetched draw #%s", draw_no)
                     self.finished.emit(converted)
