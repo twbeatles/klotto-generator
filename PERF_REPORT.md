@@ -75,5 +75,6 @@ if number not in exclude_set and number not in fixed_set
 - `pytest -q`: **104 passed** (신규 10건 포함: 락 fail-closed, DB 원자 복사 2건,
   동기화 상한, 저장 실패 상태 노출, 강제 종료 fallback, 표본 제약,
   중복 실행 안내, 잔여 회차 표시, 저장 실패 단위).
+  이후 원격 병렬 작업(`ba563d6`) 병합 뒤에는 **129 passed**로 전 게이트 녹색을 유지한다.
 - `ruff check`: 통과. `pyright`: 0 errors. `scripts/check_utf8.py`: 108 files 통과.
 - 제품 코드 수정 외에 운영 데이터·네트워크·패키지 설치는 수행하지 않았다.

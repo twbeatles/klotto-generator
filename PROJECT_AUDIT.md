@@ -245,6 +245,12 @@ PySide6 데스크톱 앱. 로또 6/45와 연금복권 720+의 번호 생성·전
 - §6 `requirements.txt` 서술을 정정했다(분리 정상, 요구사항-코드 일치).
 - 후속 점검(같은 날): `start_sync` 중복 호출 침묵 → 상태바 안내로 수정.
   `remainingDraws` 요약·로그 전달 → 설정 로그 문구에 "남은 N개" 표기 추가.
-  호출자 없는 `start_background_sync`(구 DB 미적용 경로 헬퍼) 제거.
   연금복권 번들 메시지에 커버리지(최근 회차·날짜) 표기 추가.
   신규 테스트 2건 → 총 **104 passed**, ruff·pyright·UTF-8 녹색 유지.
+- 병렬 작업 병합(같은 날): 푸시 시점에 원격 `ba563d6`(웹 패리티 동기화·프록시·
+  검증 + 당첨 데이터 1251회 갱신)이 올라와 있어 `git pull --no-rebase`로 병합했다.
+  `start_background_sync`는 원격이 검증 용도로 갱신한 버전이 있어 삭제 대신 유지했고,
+  `_finalize_sync`에 잔여·충돌 문구를 모두 살렸다. 원격 테스트의 pyright 오류 3건은
+  단언 의미를 그대로 좁혀 수정했다. 병합 후 **129 passed**, 전 게이트 녹색.
+  병합 커밋 `8f8990c`를 `origin/main`에 푸시했고, PyInstaller 번들
+  (`dist/LottoPensionPro_v30.exe`, 29.4MB)을 같은 날 리빌드했다.
