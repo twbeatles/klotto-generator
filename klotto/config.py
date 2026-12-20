@@ -1,4 +1,6 @@
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -20,21 +22,52 @@ def _get_base_path() -> Path:
         return Path(__file__).resolve().parent.parent
 
 
+def copy_bundled_db(src: Path, dst: Path) -> bool:
+    """번들 DB를 임시 파일 경유 원자 교체로 복사한다.
+
+    복사 후 스키마 가독성을 검증하고, 실패하면 부분 파일을 남기지 않는다.
+    성공 시 True, 실패 시 False.
+    """
+    import shutil
+    import sqlite3
+
+    tmp_path: Path | None = None
+    try:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f"{dst.stem}-", suffix=".tmp", dir=str(dst.parent)
+        )
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        shutil.copy2(src, tmp_path)
+        # sqlite3 커넥션의 with 블록은 트랜잭션만 정리하고 닫지 않으므로
+        # Windows 파일 잠금을 풀기 위해 명시적으로 닫는다.
+        conn = sqlite3.connect(tmp_path)
+        try:
+            conn.execute("SELECT draw_no FROM draws LIMIT 1").fetchone()
+        finally:
+            conn.close()
+        os.replace(tmp_path, dst)
+        return True
+    except Exception:
+        return False
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
 def _get_db_path() -> Path:
     """DB 경로 결정: 번들에 있으면 사용자 데이터 폴더로 복사 후 사용"""
     base = _get_base_path()
     bundled_db = base / "data" / "lotto_history.db"
     user_db = Path.home() / ".lotto_generator" / "lotto_history.db"
 
-    # 번들에 DB가 있고 사용자 폴더에 없으면 복사
+    # 번들에 DB가 있고 사용자 폴더에 없으면 원자 복사로 복사
     if bundled_db.exists() and not user_db.exists():
-        try:
-            user_db.parent.mkdir(parents=True, exist_ok=True)
-            import shutil
-
-            shutil.copy2(bundled_db, user_db)
-        except Exception:
-            pass
+        copy_bundled_db(bundled_db, user_db)
 
     # 사용자 폴더의 DB 우선, 없으면 번들/개발 경로
     if user_db.exists():
@@ -75,6 +108,7 @@ APP_CONFIG = {
     "WINNING_STATS_CACHE_SIZE": 100,
     "SYNC_RECENT_WINDOW": 20,
     "HISTORICAL_SYNC_BATCH_SIZE": 10,
+    "MAX_SYNC_NEW_DRAWS_PER_RUN": 60,
     "ALLOWED_MISSING_DRAWS": [],
     "LATEST_DRAW_STALE_THRESHOLD": 2,
     "MAX_BACKTEST_SPAN": 120,

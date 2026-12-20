@@ -32,9 +32,10 @@ def acquire_app_lock(lock_dir: Path | None = None) -> bool:
         return False
     except Exception:
         logger.exception(
-            "Failed to acquire app lock; starting without single-instance guard"
+            "Failed to acquire app lock; refusing to start"
+            " without single-instance guard"
         )
-        return True
+        return False
 
 
 def release_app_lock() -> None:
@@ -75,12 +76,14 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_CONFIG["APP_NAME"])
     app.setApplicationVersion(APP_CONFIG["VERSION"])
+    app.aboutToQuit.connect(release_app_lock)
 
     if not acquire_app_lock():
         QMessageBox.warning(
             None,
-            "이미 실행 중",
-            "프로그램이 이미 실행 중입니다.\n실행 중인 창을 확인해 주세요.",
+            "시작할 수 없음",
+            "프로그램이 이미 실행 중이거나 잠금 파일을 만들 수 없습니다.\n"
+            "실행 중인 창을 확인해 주세요.",
         )
         return
 

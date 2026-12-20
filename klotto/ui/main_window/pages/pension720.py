@@ -317,11 +317,18 @@ class Pension720Page(QWidget):
         self.pension720_stats = load_pension720_static_data()
         if self.pension720_stats:
             latest = self.pension720_stats[0]
+            coverage = str(latest.get("draw_no", ""))
+            draw_date = str(latest.get("date", "") or "").strip()
+            if draw_date:
+                coverage += f"({draw_date})"
             self.app_window.store.set_pension720_data_health(
                 availability="full",
                 source="static",
                 latestDrawNo=int(latest.get("draw_no", 0)),
-                message="기본 포함 연금복권 데이터를 사용 중입니다.",
+                message=(
+                    "기본 포함 연금복권 데이터를 사용 중입니다."
+                    + (f" (최근 {coverage}회차 기준)" if coverage else "")
+                ),
                 updatedAt=dt.datetime.now().isoformat(),
             )
 

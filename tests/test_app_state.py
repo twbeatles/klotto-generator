@@ -795,3 +795,11 @@ def test_non_dict_app_state_is_preserved_and_flagged(configured_paths: dict[str,
     assert len(backups) == 1
     assert store.state["favorites"] == []
     assert configured_paths["app_state"].exists()
+
+def test_save_failure_sets_last_save_error(tmp_path: Path):
+    blocker = tmp_path / "blocker"
+    blocker.write_text("not a directory", encoding="utf-8")
+    store = AppStateStore(blocker / "nested" / "app_state.json")
+
+    assert store.save() is False
+    assert store.last_save_error

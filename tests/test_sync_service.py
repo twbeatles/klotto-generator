@@ -71,6 +71,27 @@ def test_standard_sync_targets_recent_and_batched_historical(
     assert summary["status"] == "success"
 
 
+def test_standard_sync_caps_new_draws_when_clock_jumps(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    from klotto.config import APP_CONFIG
+
+    db_path = tmp_path / "lotto.db"
+    _create_db(db_path, [1, 2, 3, 4, 5])
+    monkeypatch.setattr(sync_service, "estimate_latest_draw", lambda: 300)
+    monkeypatch.setitem(APP_CONFIG, "MAX_SYNC_NEW_DRAWS_PER_RUN", 60)
+
+    worker = LottoSyncWorker(
+        db_path, recent_window=3, mode="standard", historical_batch_size=10
+    )
+    plan = worker._get_sync_targets(300)
+
+    # 신규 구간은 오래된 회차부터 60건으로 상한되고, 최근 구간(4건)은
+    # 실패 시 failed_draws로 보고되도록 별도로 유지된다.
+    assert plan["targets"] == list(range(6, 66)) + [297, 298, 299, 300]
+    assert plan["remainingDraws"] == 295 - len(plan["targets"])
+
+
 def test_full_repair_reports_warning_when_some_draws_fail(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):

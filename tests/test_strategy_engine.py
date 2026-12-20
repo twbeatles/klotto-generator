@@ -122,6 +122,25 @@ def test_generation_is_reproducible_with_seed():
     assert len(first) == 5
 
 
+def test_sample_with_constraints_respects_fixed_and_exclude():
+    engine = StrategyEngine(SAMPLE_DRAWS)
+    weights = [0.0] + [1.0] * 45
+    first = engine.sample_with_constraints(
+        weights, fixed=[3, 3, 7], exclude=[7, 10], rng=engine.get_random_fn(42)
+    )
+    second = engine.sample_with_constraints(
+        weights,
+        fixed=(3, 7),
+        exclude=(10,),
+        rng=engine.get_random_fn(42),
+    )
+    assert first is not None and second is not None
+    assert first == second
+    assert 3 in first and 7 in first
+    assert 10 not in first
+    assert len(first) == 6 and first == sorted(first)
+
+
 def test_auto_strategy_reports_adaptive_diagnostics():
     engine = StrategyEngine(SAMPLE_DRAWS)
     result = engine.recommend_from_simulation(

@@ -1160,6 +1160,104 @@ def test_close_cancels_running_sync_worker(
             worker.wait(10000)
 
 
+def test_join_or_terminate_falls_back_to_terminate(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+):
+    from PySide6.QtCore import QThread
+
+    class _StubThread(QThread):
+        def __init__(self) -> None:
+            super().__init__()
+            self.cancelled = False
+            self.terminated = False
+
+        def cancel(self) -> None:
+            self.cancelled = True
+
+        def terminate(self) -> None:  # type: ignore[override]
+            self.terminated = True
+
+    waits = iter([False, True])
+    monkeypatch.setattr(
+        window_module.LottoApp,
+        "_wait_for_thread",
+        staticmethod(lambda thread, timeout_s: next(waits)),
+    )
+    thread = _StubThread()
+    try:
+        assert (
+            window_module.LottoApp._join_or_terminate(thread, 15.0, "Test thread")
+            is True
+        )
+        assert thread.cancelled is True
+        assert thread.terminated is True
+    finally:
+        thread.deleteLater()
+
+
+def test_start_sync_reports_busy_instead_of_silence(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    app, _store, _fake_stats = _build_app(
+        monkeypatch, tmp_path, _sample_winning_data(), expected_latest_draw=3
+    )
+    try:
+        app._sync_applying = True
+        app.start_sync("standard")
+        assert "반영하는 중" in app.statusBar().currentMessage()
+    finally:
+        app._sync_applying = False
+        app.close()
+
+
+def test_finalize_mentions_remaining_draws(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    app, _store, _fake_stats = _build_app(
+        monkeypatch, tmp_path, _sample_winning_data(), expected_latest_draw=3
+    )
+    try:
+        app._sync_start_latest_draw = 1
+        app._on_sync_finished(
+            {
+                "mode": "standard",
+                "dbApplied": True,
+                "fetched_records": [],
+                "failed_draws": [],
+                "appliedCounts": {
+                    "inserted": 2,
+                    "updated": 0,
+                    "unchanged": 0,
+                    "invalid": 0,
+                },
+                "insertedDraws": [1, 2],
+                "remainingDraws": 231,
+                "cancelled": False,
+            }
+        )
+        assert "남은 231개" in app.settings_page.log.toPlainText()
+    finally:
+        app.close()
+
+
+def test_save_failure_surfaces_status_message(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    app, store, _fake_stats = _build_app(
+        monkeypatch, tmp_path, _sample_winning_data(), expected_latest_draw=3
+    )
+    try:
+        monkeypatch.setattr(store, "save", lambda: False)
+        store.last_save_error = "injected failure"
+        assert app.save_store_or_notify("테스트 저장") is False
+        assert "테스트 저장하지 못했어요" in app.statusBar().currentMessage()
+    finally:
+        # 종료 시 저장 실패 경고 모달이 뜨지 않도록 복원 후 닫는다.
+        monkeypatch.setattr(store, "save", lambda: True)
+        store.last_save_error = None
+        app.close()
+
+
 def test_generated_shortfall_status_mentions_request(
     qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):

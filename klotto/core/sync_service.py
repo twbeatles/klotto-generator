@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from PySide6.QtCore import QThread, Signal
 
@@ -83,6 +83,12 @@ class LottoSyncWorker(QThread):
                 for draw_no in range(latest_existing + 1, current_draw + 1)
                 if draw_no not in allowed_missing
             ]
+            max_new = max(
+                1, int(APP_CONFIG.get("MAX_SYNC_NEW_DRAWS_PER_RUN", 60))
+            )
+            # 시계 오류 등으로 신규 구간이 비정상적으로 커져도 1회 실행이
+            # 발산하지 않도록 오래된 회차부터 상한까지만 가져간다.
+            new_targets = new_targets[:max_new]
             historical_batch = missing["historical"][: self.historical_batch_size]
             ordered_targets: list[int] = []
             seen: set[int] = set()
@@ -92,11 +98,13 @@ class LottoSyncWorker(QThread):
                     ordered_targets.append(draw_no)
             targets = ordered_targets
 
+        remaining = max(0, len(missing["all"]) - len(set(targets)))
         return {
             "targets": targets,
             "latest_existing": latest_existing,
             "recent_missing": list(missing["recent"]),
             "historical_missing": list(missing["historical"]),
+            "remainingDraws": remaining,
         }
 
     def _draws_table_readable(self) -> bool:
@@ -230,16 +238,16 @@ class LottoSyncWorker(QThread):
             logger.info(
                 "DB is up to date (latest: %s, mode=%s)", current_draw, self.mode
             )
-            self.finished.emit(
-                self._build_summary(
-                    targets=[],
-                    fetched_records=[],
-                    failed_draws=[],
-                    cancelled=False,
-                    recent_missing_count=recent_missing_count,
-                    historical_missing_count=historical_missing_count,
-                )
+            up_to_date = self._build_summary(
+                targets=[],
+                fetched_records=[],
+                failed_draws=[],
+                cancelled=False,
+                recent_missing_count=recent_missing_count,
+                historical_missing_count=historical_missing_count,
             )
+            up_to_date["remainingDraws"] = int(plan.get("remainingDraws", 0))
+            self.finished.emit(up_to_date)
             return
 
         fetched_records: list[dict[str, Any]] = []
@@ -274,6 +282,12 @@ class LottoSyncWorker(QThread):
             recent_missing_count=recent_missing_count,
             historical_missing_count=historical_missing_count,
         )
+        summary["remainingDraws"] = int(plan.get("remainingDraws", 0))
+        if summary["remainingDraws"] > 0:
+            logger.info(
+                "Sync run capped: %s draws deferred to the next run",
+                summary["remainingDraws"],
+            )
         summary["dbApplied"] = True
         summary["appliedCounts"] = {
             "inserted": len(applied_draws),
@@ -283,64 +297,3 @@ class LottoSyncWorker(QThread):
         }
         summary["insertedDraws"] = list(applied_draws)
         self.finished.emit(summary)
-
-
-def start_background_sync(stats_manager=None) -> LottoSyncWorker | None:
-    db_path = cast(Path, APP_CONFIG.get("LOTTO_HISTORY_DB"))
-    if not db_path:
-        return None
-
-    worker = LottoSyncWorker(
-        db_path,
-        recent_window=int(APP_CONFIG["SYNC_RECENT_WINDOW"]),
-        proxy_url="",
-        mode="standard",
-        historical_batch_size=int(APP_CONFIG["HISTORICAL_SYNC_BATCH_SIZE"]),
-    )
-
-    def on_finished(summary: dict[str, Any]):
-        fetched_records = summary.get("fetched_records", [])
-        failed_draws = summary.get("failed_draws", [])
-        cancelled = bool(summary.get("cancelled", False))
-
-        inserted_count = 0
-        updated_count = 0
-        unchanged_count = 0
-        invalid_count = 0
-
-        if stats_manager:
-            for record in fetched_records:
-                status = stats_manager.upsert_winning_data(
-                    record["draw_no"],
-                    record["numbers"],
-                    record["bonus"],
-                    draw_date=record.get("date"),
-                    first_prize=record.get("first_prize"),
-                    first_winners=record.get("first_winners"),
-                    total_sales=record.get("total_sales"),
-                )
-                if status == "inserted":
-                    inserted_count += 1
-                elif status == "updated":
-                    updated_count += 1
-                elif status == "unchanged":
-                    unchanged_count += 1
-                else:
-                    invalid_count += 1
-        else:
-            inserted_count = len(fetched_records)
-
-        logger.info(
-            "Background sync finished: status=%s inserted=%s updated=%s unchanged=%s invalid=%s failed=%s cancelled=%s",
-            summary.get("status"),
-            inserted_count,
-            updated_count,
-            unchanged_count,
-            invalid_count,
-            len(failed_draws),
-            cancelled,
-        )
-
-    worker.finished.connect(on_finished)
-    worker.start()
-    return worker

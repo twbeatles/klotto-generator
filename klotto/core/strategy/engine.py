@@ -728,9 +728,10 @@ class StrategyEngine:
         rng: Callable[[], float] | None = None,
     ) -> list[int] | None:
         rng = rng or random.random
-        fixed_unique = sorted(
-            {int(number) for number in (fixed or []) if 1 <= int(number) <= 45}
-        )
+        fixed_set = {
+            int(number) for number in (fixed or []) if 1 <= int(number) <= 45
+        }
+        fixed_unique = sorted(fixed_set)
         exclude_set = {
             int(number) for number in (exclude or []) if 1 <= int(number) <= 45
         }
@@ -747,7 +748,7 @@ class StrategyEngine:
                 ),
             }
             for number in range(1, 46)
-            if number not in exclude_set and number not in fixed_unique
+            if number not in exclude_set and number not in fixed_set
         ]
         if len(pool) < needed:
             return None

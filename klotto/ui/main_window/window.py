@@ -155,7 +155,7 @@ class LottoApp(QMainWindow):
         theme_name = ThemeManager.get_theme_name()
         if self.store.state.get("theme") != theme_name:
             self.store.state["theme"] = theme_name
-            self.store.save()
+            self.save_store_or_notify("테마 저장")
 
     def toggle_theme(self):
         ThemeManager.toggle_theme()
@@ -213,7 +213,7 @@ class LottoApp(QMainWindow):
                 "latestDrawNo": 0,
                 "message": "당첨 데이터가 없습니다.",
             }
-            self.store.save()
+            self.save_store_or_notify("상태 저장")
             return
         latest_draw = max(int(draw.get("draw_no", 0)) for draw in winning_data)
         existing = {int(draw.get("draw_no", 0)) for draw in winning_data}
@@ -242,12 +242,23 @@ class LottoApp(QMainWindow):
             "latestDrawNo": latest_draw,
             "message": message,
         }
-        self.store.save()
+        self.save_store_or_notify("상태 저장")
 
     def report_save_state(self) -> None:
         issue = getattr(self.store, "last_save_error", None)
         if issue:
             self.show_status(f"저장하지 못했어요. 다시 시도해 주세요. ({issue})", 6000)
+
+    def save_store_or_notify(self, action: str = "저장") -> bool:
+        """상태를 저장하고, 실패하면 상태바로 즉시 알린다. 성공 시 True."""
+        if self.store.save():
+            return True
+        issue = getattr(self.store, "last_save_error", None) or "상태 저장 실패"
+        logger.error("Store save failed during %s: %s", action, issue)
+        self.show_status(
+            f"{action}하지 못했어요. 다시 시도해 주세요. ({issue})", 6000
+        )
+        return False
 
     def refresh_all_views(self):
         self.report_save_state()
@@ -321,8 +332,10 @@ class LottoApp(QMainWindow):
 
     def start_sync(self, mode: str = "standard"):
         if self._sync_applying:
+            self.show_status("가져온 정보를 반영하는 중이에요.", 4000)
             return
         if self._active_sync_worker and self._active_sync_worker.isRunning():
+            self.show_status("이미 가져오는 중이에요.", 4000)
             return
         normalized_mode = "full_repair" if mode == "full_repair" else "standard"
         self._sync_start_latest_draw = self.get_latest_draw_no()
@@ -519,10 +532,13 @@ class LottoApp(QMainWindow):
             "빠진 회차 모두 채우기" if mode == "full_repair" else "최신 정보 가져오기"
         )
         failure_message = ", ".join(str(item) for item in failed_draws[:10])
+        remaining = int(summary.get("remainingDraws", 0) or 0)
         summary_message = (
             f"새로 가져옴 {inserted}개·업데이트 {updated}개·이미 최신 {unchanged}개·"
             f"실패 {len(failed_draws)}개·구매 목록 확인 {settled}개"
         )
+        if remaining > 0:
+            summary_message += f"·남은 {remaining}개는 다음 가져오기에서 계속돼요"
         if final_status == "success":
             sync_meta["lastSuccessAt"] = now
             sync_meta["lastSuccessDrawNo"] = latest
@@ -548,7 +564,7 @@ class LottoApp(QMainWindow):
         self.store.state["syncMeta"] = sync_meta
         summary["settledTickets"] = settled
         summary["status"] = final_status
-        self.store.save()
+        self.save_store_or_notify("동기화 상태 저장")
         self.refresh_all_views()
         self.settings_page.append_log(summary_message)
 
@@ -592,7 +608,7 @@ class LottoApp(QMainWindow):
             "lastFailureAt": now,
             "lastFailureMessage": message,
         }
-        self.store.save()
+        self.save_store_or_notify("동기화 상태 저장")
         self.settings_page.append_log(f"가져오기 실패: {message}")
         self.show_status("최신 정보를 가져오지 못했어요", 4000)
         QMessageBox.warning(self, "가져오기 실패", message)
@@ -643,6 +659,35 @@ class LottoApp(QMainWindow):
             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
         return True
 
+    @staticmethod
+    def _join_or_terminate(thread: QThread, timeout_s: float, label: str) -> bool:
+        """스레드 종료를 기다리고, 만료되면 강제 종료한다.
+
+        실행 중인 QThread를 파괴하면 프로세스가 abort하므로, 대기가 만료된
+        뒤에도 살아 있으면 terminate로 확실히 끝낸다. DB 작업은 짧은
+        트랜잭션 단위라 강제 종료 시에도 다음 실행에서 재수집된다.
+        """
+        if not isinstance(thread, QThread):
+            return True
+        cancel = getattr(thread, "cancel", None)
+        if callable(cancel):
+            try:
+                cancel()
+            except Exception as exc:
+                logger.warning("Failed to cancel %s: %s", label, exc)
+        if LottoApp._wait_for_thread(thread, timeout_s=timeout_s):
+            return True
+        logger.error("%s did not stop within timeout; terminating", label)
+        try:
+            thread.terminate()
+        except Exception as exc:
+            logger.error("Failed to terminate %s: %s", label, exc)
+            return False
+        if not LottoApp._wait_for_thread(thread, timeout_s=5.0):
+            logger.error("%s is still alive after terminate", label)
+            return False
+        return True
+
     def _cancel_background_work(self) -> None:
         worker = self._active_sync_worker
         if worker is not None:
@@ -654,19 +699,12 @@ class LottoApp(QMainWindow):
                 worker.error.disconnect(self._on_sync_error)
             except (TypeError, RuntimeError):
                 pass
-            try:
-                worker.cancel()
-            except Exception as exc:
-                logger.warning("Failed to cancel sync worker: %s", exc)
             self.show_status("진행 중인 가져오기를 마무리하는 중이에요…")
-            if not self._wait_for_thread(worker, timeout_s=15.0):
-                logger.error("Sync worker did not stop within timeout; closing anyway")
+            self._join_or_terminate(worker, 15.0, "Sync worker")
         for task in self.findChildren(TaskThread):
             try:
-                if task.isRunning() and not self._wait_for_thread(task, timeout_s=5.0):
-                    logger.error(
-                        "Background task did not stop within timeout; closing anyway"
-                    )
+                if task.isRunning():
+                    self._join_or_terminate(task, 5.0, "Background task")
             except Exception as exc:
                 logger.warning("Failed to join background task: %s", exc)
 
@@ -678,6 +716,14 @@ class LottoApp(QMainWindow):
             self._cancel_background_work()
             encoded_geometry = bytes(self.saveGeometry().toBase64().data())
             self.store.state["windowGeometry"] = encoded_geometry.decode("ascii")
-            self.store.save()
+            if not self.store.save():
+                issue = getattr(self.store, "last_save_error", None) or "상태 저장 실패"
+                logger.error("Store save failed during close: %s", issue)
+                QMessageBox.warning(
+                    self,
+                    "저장 실패",
+                    "종료 전 상태를 저장하지 못했어요.\n"
+                    f"({issue})\n\n창은 닫히지만 마지막 변경이 반영되지 않을 수 있습니다.",
+                )
         finally:
             super().closeEvent(a0)

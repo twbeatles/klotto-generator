@@ -324,7 +324,17 @@ class DataPage(QWidget):
         result = self.app_window.store.import_backup_payload(
             payload, mode=mode, winning_data=self.app_window.stats_manager.winning_data
         )
+        save_issue = self.app_window.store.last_save_error
         self.app_window.refresh_all_views()
+        if save_issue:
+            self.app_window.show_status("저장 파일을 불러왔지만 저장하지 못했어요.", 6000)
+            QMessageBox.warning(
+                self,
+                "불러오기",
+                "저장 파일은 읽었지만 상태 파일에 기록하지 못했어요.\n"
+                f"({save_issue})\n\n디스크 여유 공간과 파일 권한을 확인해 주세요.",
+            )
+            return
         self.app_window.show_status("저장 파일을 불러왔어요.", 4000)
         QMessageBox.information(
             self,
@@ -371,7 +381,17 @@ class DataPage(QWidget):
             mode="overwrite",
             winning_data=self.app_window.stats_manager.winning_data,
         )
+        save_issue = self.app_window.store.last_save_error
         self.app_window.refresh_all_views()
+        if save_issue:
+            self.app_window.show_status("되돌리기를 저장하지 못했어요.", 6000)
+            QMessageBox.warning(
+                self,
+                "되돌리기",
+                "스냅샷은 읽었지만 상태 파일에 기록하지 못했어요.\n"
+                f"({save_issue})\n\n디스크 여유 공간과 파일 권한을 확인해 주세요.",
+            )
+            return
         self.app_window.show_status("불러오기 전 상태로 되돌렸어요.", 4000)
 
     def export_winning_excel(self):
