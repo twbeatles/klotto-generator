@@ -82,7 +82,8 @@ def test_export_backup_payload_uses_current_app_brand(
     payload = store.export_backup_payload()
 
     assert payload["app"] == APP_CONFIG["APP_NAME"] == "로또·연금복권 프로"
-    assert payload["version"] == APP_CONFIG["VERSION"]
+    assert payload["version"] == 5
+    assert payload["appVersion"] == APP_CONFIG["VERSION"]
     assert isinstance(payload["state"], dict)
 
 

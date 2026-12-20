@@ -114,15 +114,16 @@ class SettingsPage(QWidget):
             or sync_meta.get("lastFailureMessage")
             or "-"
         )
-        self.sync_label.setText(
-            "\n".join(
-                [
-                    f"마지막으로 가져온 정보: {last_success}"
-                    + (f" ({last_success_draw}회)" if last_success_draw else ""),
-                    f"최근 안내: {last_notice}",
-                ]
-            )
-        )
+        unverified = self.app_window.store.get_unverified_draw_nos()
+        sync_lines = [
+            f"마지막으로 가져온 정보: {last_success}"
+            + (f" ({last_success_draw}회)" if last_success_draw else ""),
+            f"최근 안내: {last_notice}",
+        ]
+        if unverified:
+            preview = ", ".join(str(item) for item in unverified[:10])
+            sync_lines.append(f"검증 대기: {len(unverified)}개({preview})")
+        self.sync_label.setText("\n".join(sync_lines))
         self.proxy_input.setText(str(self.app_window.store.state.get("proxyUrl") or ""))
         self.enable_in_app_chk.setChecked(bool(alert_prefs.get("enableInApp")))
         self.notify_new_result_chk.setChecked(

@@ -37,7 +37,9 @@ def decode_qr_text(raw_data: bytes) -> str | None:
 
 
 def is_lotto_qr_url(text: str) -> bool:
-    return "dhlottery.co.kr" in (text or "")
+    from klotto.net.endpoints import is_allowed_qr_host, normalize_qr_host
+
+    return is_allowed_qr_host(normalize_qr_host(text))
 
 
 # Try importing pyzbar

@@ -7,15 +7,59 @@ from typing import Any, cast
 from klotto.config import APP_CONFIG
 from klotto.data.store.api import StoreAPI
 
+#: 웹앱(backup/build.js)과 호환되는 백업 버전.
+WEBAPP_BACKUP_VERSION = 5
+
 
 class BackupStoreMixin(StoreAPI):
     def export_backup_payload(self) -> dict[str, Any]:
-        return {
-            "app": APP_CONFIG["APP_NAME"],
-            "version": APP_CONFIG["VERSION"],
-            "exportedAt": dt.datetime.now().isoformat(),
-            "state": self.clone_serializable_value(self.state),
+        state = self.clone_serializable_value(self.state)
+        if not isinstance(state, dict):
+            state = {}
+        settings = state.get("settings") if isinstance(state.get("settings"), dict) else {}
+        flat_settings = {
+            "theme": state.get("theme", "light"),
+            "customProxy": state.get("proxyUrl", ""),
+            "strategyPrefs": state.get("strategyPrefs", {}),
         }
+        payload: dict[str, Any] = {
+            "app": APP_CONFIG["APP_NAME"],
+            # 웹앱 normalizeBackupPayload가 읽는 백업 스키마 버전 (1~5).
+            "version": WEBAPP_BACKUP_VERSION,
+            "appVersion": APP_CONFIG["VERSION"],
+            "exportedAt": dt.datetime.now().isoformat(),
+            "state": state,
+            # ---- 웹앱 평면(flat) 미러: 웹에서 바로 불러올 수 있게 ----
+            "favorites": state.get("favorites", []),
+            "history": state.get("history", []),
+            "ticketBook": state.get("ticketBook", []),
+            "campaigns": state.get("campaigns", []),
+            "pension720Tickets": state.get("pension720Tickets", []),
+            "pension720Campaigns": state.get("pension720Campaigns", []),
+            "alertPrefs": state.get("alertPrefs", {}),
+            "settings": flat_settings if not settings else settings,
+            # 당첨 행은 데스크톱에서 DB에 저장되므로 상태에는 두지 않는다.
+            "localUpdates": [],
+            "strategyPresets": state.get("strategyPresets", []),
+        }
+        return payload
+
+    @staticmethod
+    def _coerce_state_dict(payload: dict[str, Any]) -> dict[str, Any]:
+        """데스크톱 nested/state + 웹앱 flat(v1~v5) 모두 수용."""
+        state_value = payload.get("state")
+        if isinstance(state_value, dict):
+            return dict(state_value)
+        base = dict(payload)
+        settings = base.get("settings")
+        if isinstance(settings, dict):
+            if "strategyPrefs" in settings and "strategyPrefs" not in base:
+                base["strategyPrefs"] = settings["strategyPrefs"]
+            if "customProxy" in settings and "proxyUrl" not in base:
+                base["proxyUrl"] = settings["customProxy"]
+            if "theme" in settings and "theme" not in base:
+                base["theme"] = settings["theme"]
+        return base
 
     def import_backup_payload(
         self,
@@ -24,9 +68,7 @@ class BackupStoreMixin(StoreAPI):
         mode: str = "merge",
         winning_data: Sequence[dict[str, Any]] | None = None,
     ) -> dict[str, int]:
-        incoming_state = (
-            payload.get("state") if isinstance(payload.get("state"), dict) else payload
-        )
+        incoming_state = self._coerce_state_dict(payload)
         if not isinstance(incoming_state, dict):
             raise ValueError("백업 형식이 올바르지 않습니다.")
         if isinstance(payload.get("settings"), dict):
@@ -81,7 +123,7 @@ class BackupStoreMixin(StoreAPI):
         self.prune_orphan_campaigns(save=False)
         self.prune_pension720_campaigns_without_tickets(save=False)
         self.save()
-        return {
+        result = {
             "favorites": len(self.state["favorites"]),
             "history": len(self.state["history"]),
             "tickets": self.get_total_ticket_count(),
@@ -89,3 +131,8 @@ class BackupStoreMixin(StoreAPI):
             "pension720Tickets": len(self.state["pension720Tickets"]),
             "pension720Campaigns": len(self.state["pension720Campaigns"]),
         }
+        local_updates = payload.get("localUpdates")
+        if isinstance(local_updates, list):
+            # 웹앱 당첨 행은 DB 동기화로 반영해야 해서 여기서는 개수만 알린다.
+            result["webappLocalUpdates"] = len(local_updates)
+        return result

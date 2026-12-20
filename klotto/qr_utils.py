@@ -1,4 +1,5 @@
 from klotto.core.lotto_rules import normalize_numbers
+from klotto.net.endpoints import is_allowed_qr_host, normalize_qr_host
 
 
 def parse_lotto_qr_url(url: str) -> dict:
@@ -9,6 +10,10 @@ def parse_lotto_qr_url(url: str) -> dict:
     Raises ValueError if invalid
     """
     from urllib.parse import parse_qs, urlparse
+
+    host = normalize_qr_host(url)
+    if not host or not is_allowed_qr_host(host):
+        raise ValueError("Unsupported QR host")
 
     parsed = urlparse(url)
     params = parse_qs(parsed.query)

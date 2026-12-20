@@ -3,6 +3,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from klotto.net.endpoints import LOTTO_OFFICIAL_DRAW_API_URL
+
 
 # ============================================================
 # PyInstaller 번들 경로 처리
@@ -128,9 +130,7 @@ LOTTO_COLORS = {
     "41-45": {"bg": "#27AE60", "text": "white", "gradient": "#2ECC71"},
 }
 
-DHLOTTERY_API_URL = (
-    "https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd={}"
-)
+DHLOTTERY_API_URL = LOTTO_OFFICIAL_DRAW_API_URL + "{}"
 
 THEMES = {
     "light": {

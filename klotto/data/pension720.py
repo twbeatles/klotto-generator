@@ -11,11 +11,8 @@ from typing import Any
 
 from klotto.config import APP_CONFIG
 from klotto.logging import logger
-from klotto.net.http import fetch_text
-
-PENSION720_OFFICIAL_LIST_URL = (
-    "https://www.dhlottery.co.kr/pt720/selectPstPt720WnList.do"
-)
+from klotto.net.endpoints import PENSION720_OFFICIAL_LIST_URL
+from klotto.net.http import derive_pension_proxy_url, fetch_text, normalize_proxy_url
 
 PENSION720_HEADERS = {
     "Accept": "application/json",
@@ -118,11 +115,15 @@ def load_pension720_static_data(path: Path | None = None) -> list[dict[str, Any]
 
 
 def fetch_pension720_official_stats(*, proxy_url: str = "") -> list[dict[str, Any]]:
+    normalized_proxy = normalize_proxy_url(proxy_url)
+    # Worker-style 연결 주소면 웹앱과 같은 규칙으로 연금 목록 URL을 유도한다.
+    derived = derive_pension_proxy_url(normalized_proxy)
+    target_url = derived or PENSION720_OFFICIAL_LIST_URL
     raw = fetch_text(
-        PENSION720_OFFICIAL_LIST_URL,
+        target_url,
         headers=PENSION720_HEADERS,
         timeout=int(APP_CONFIG["API_TIMEOUT"]),
-        proxy_url=proxy_url,
+        proxy_url="" if derived else proxy_url,
     )
     return normalize_pension720_stats(json.loads(raw))
 
